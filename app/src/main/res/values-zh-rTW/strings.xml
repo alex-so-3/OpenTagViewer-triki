@@ -453,4 +453,5 @@
     <string name="device_settings_invalid">請檢查數值：30–7200 秒，0–1999 mg</string>
     <string name="device_password_length">密碼必須剛好 8 個字元</string>
     <string name="device_settings_written">已儲存——裝置將以新設定重新啟動</string>
+    <string name="google_named_place_x_y">Google：%1$s，%2$s</string>
 </resources>

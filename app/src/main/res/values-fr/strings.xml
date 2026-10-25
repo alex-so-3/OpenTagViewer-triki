@@ -453,4 +453,5 @@ Si Apple a simplement refusé la requête, il vaut mieux attendre et réessayer.
     <string name="device_settings_invalid">Vérifiez les valeurs : 30–7200 s et 0–1999 mg</string>
     <string name="device_password_length">Le mot de passe doit comporter exactement 8 caractères</string>
     <string name="device_settings_written">Enregistré – l\'appareil redémarre avec les nouveaux réglages</string>
+    <string name="google_named_place_x_y">Google : %1$s, %2$s</string>
 </resources>

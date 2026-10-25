@@ -453,4 +453,5 @@ Als Apple het verzoek simpelweg weigerde, is even wachten en opnieuw proberen he
     <string name="device_settings_invalid">Controleer de waarden: 30–7200 s en 0–1999 mg</string>
     <string name="device_password_length">Het wachtwoord moet precies 8 tekens hebben</string>
     <string name="device_settings_written">Opgeslagen – het apparaat start opnieuw met de nieuwe instellingen</string>
+    <string name="google_named_place_x_y">Google: %1$s, %2$s</string>
 </resources>

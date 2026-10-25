@@ -453,4 +453,5 @@
     <string name="device_settings_invalid">请检查数值：30–7200 秒，0–1999 mg</string>
     <string name="device_password_length">密码必须正好 8 个字符</string>
     <string name="device_settings_written">已保存——设备将以新设置重启</string>
+    <string name="google_named_place_x_y">Google：%1$s，%2$s</string>
 </resources>

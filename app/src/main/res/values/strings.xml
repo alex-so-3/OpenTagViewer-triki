@@ -488,4 +488,5 @@ If Apple simply refused the request, waiting and trying again is worth doing fir
     <string name="device_settings_invalid">Check the values: 30–7200 s and 0–1999 mg</string>
     <string name="device_password_length">The password must be exactly 8 characters</string>
     <string name="device_settings_written">Saved – the device restarts with the new settings</string>
+    <string name="google_named_place_x_y">Google: %1$s, %2$s</string>
 </resources>

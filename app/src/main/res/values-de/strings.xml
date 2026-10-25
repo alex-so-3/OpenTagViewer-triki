@@ -453,4 +453,5 @@ Wenn Apple die Anfrage lediglich abgelehnt hat, lohnt es sich, zu warten und es 
     <string name="device_settings_invalid">Werte prüfen: 30–7200 s und 0–1999 mg</string>
     <string name="device_password_length">Das Passwort muss genau 8 Zeichen lang sein</string>
     <string name="device_settings_written">Gespeichert – das Gerät startet mit den neuen Einstellungen neu</string>
+    <string name="google_named_place_x_y">Google: %1$s, %2$s</string>
 </resources>

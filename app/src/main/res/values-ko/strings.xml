@@ -453,4 +453,5 @@ Apple이 요청을 거부한 것뿐이라면 잠시 기다렸다가 다시 시�
     <string name="device_settings_invalid">값을 확인하세요: 30–7200초, 0–1999mg</string>
     <string name="device_password_length">비밀번호는 정확히 8자여야 합니다</string>
     <string name="device_settings_written">저장했습니다 – 기기가 새 설정으로 다시 시작됩니다</string>
+    <string name="google_named_place_x_y">Google: %1$s, %2$s</string>
 </resources>

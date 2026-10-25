@@ -453,4 +453,5 @@
     <string name="device_settings_invalid">Проверьте значения: 30–7200 с и 0–1999 mg</string>
     <string name="device_password_length">Пароль должен содержать ровно 8 символов</string>
     <string name="device_settings_written">Сохранено — устройство перезапустится с новыми настройками</string>
+    <string name="google_named_place_x_y">Google: %1$s, %2$s</string>
 </resources>
