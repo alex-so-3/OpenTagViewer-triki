@@ -96,8 +96,8 @@ android {
         applicationId = "dev.wander.android.opentagviewer"
         minSdk = 24
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.1.1-fork.1"
+        versionCode = 6
+        versionName = "1.1.2-fork.1"
 
         // Null unless a build type sets it - see the debug block. A release is built from a tag
         // and its versionName is exactly right, so there is nothing a commit would add; the
@@ -447,7 +447,7 @@ chaquopy {
             // wheel for desktop platforms and a pure-Python `py3-none-any` one as well.
             // There is no Android wheel, so pip falls back to the pure-Python build - which
             // is correct but markedly slower. The messages here are small enough not to care.
-            install("git+https://github.com/parawanderer/FindMy.py@7969003ca785658369b650f75d9e7ca519566bf6")
+            install("git+https://github.com/parawanderer/FindMy.py@00fd962a0e8ec9f5601fe0b9db3f16ccea252a3c")
 
             install("NSKeyedUnArchiver==1.5")
 
@@ -569,6 +569,9 @@ dependencies {
     implementation(libs.commons.csv)
 
     testImplementation(libs.junit)
+    // The real org.json for JVM tests that parse the googlefind service's answers -
+    // android.jar's is a stub there. The app itself uses the platform's.
+    testImplementation(libs.org.json)
     testImplementation(libs.android.room.testing)
     testCompileOnly(libs.projectlombok)
 

@@ -58,6 +58,11 @@ jobs:
           python -m pip install pytest
           python -m pytest scripts/test -v
 
+      # A long name only where the short one would clash. See "Fully qualified names in Java"
+      # in CONTRIBUTING.md; `--fix` rewrites them.
+      - name: Check Java uses imports, not fully qualified names
+        run: python scripts/check_java_imports.py
+
       # pyright rather than mypy: the editors used on this project run Pylance, which is
       # pyright, and mypy's defaults are lenient enough to pass code Pylance flags.
       #

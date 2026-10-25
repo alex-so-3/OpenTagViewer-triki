@@ -21,9 +21,7 @@ import androidx.core.view.WindowCompat;
 
 import android.bluetooth.le.ScanSettings;
 import android.content.Intent;
-import android.content.pm.ApplicationInfo;
 import android.app.Dialog;
-import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.location.Address;
 import android.location.Geocoder;
@@ -158,6 +156,7 @@ import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import lombok.Data;
+import android.graphics.Bitmap;
 
 /**
  * TODO: this whole thing is a bit of a godclass. Decouple it.
@@ -250,6 +249,15 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     /** The in-flight continuous ping loop, so leaving the screen stops the radio work rather
      * than leaving it running in the background with nothing left to show its state. */
     private Disposable continuousPingDisposable;
+
+    /** Whether the running ping started a sound that has a stop command (DULT). */
+    private boolean continuousPingLeftStoppableSound;
+
+    /**
+     * Stops still in flight, by beaconId. A new ping for the same tag cancels its pending stop,
+     * which would otherwise land after the new start and silence it.
+     */
+    private final Map<String, Disposable> pendingSoundStops = new HashMap<>();
 
     /** Which tag's ring button asked for BLE permission, so the result callback - which carries
      * no context of its own - knows what to start once it is granted. */
@@ -521,7 +529,6 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         app.setupTheme();
 
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        this.checkApiKey();
 
         this.binding = ActivityMapsBinding.inflate(getLayoutInflater());
         setContentView(this.binding.getRoot());
@@ -1676,7 +1683,13 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         }
         final String accessoryJson = beaconData.getInfo().getOwnedBeaconAccessoryJson();
 
+        final Disposable pendingStop = this.pendingSoundStops.remove(beaconId);
+        if (pendingStop != null) {
+            pendingStop.dispose();
+        }
+
         this.continuousPingBeaconId = beaconId;
+        this.continuousPingLeftStoppableSound = false;
         final FrameLayout container = this.dynamicCardsForTag.get(beaconId);
         if (container != null) {
             TagCardHelper.toggleRingActive(container, true);
@@ -1726,6 +1739,10 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             return;
         }
 
+        if (update.getPhase() == BleSoundTriggerPhase.DONE && update.getResult().hasStopCommand()) {
+            this.continuousPingLeftStoppableSound = true;
+        }
+
         if (update.getPhase() == BleSoundTriggerPhase.DONE) {
             final BleSoundTriggerStatus status = update.getResult().getStatus();
             if (status == BleSoundTriggerStatus.MISSING_PERMISSION
@@ -1741,8 +1758,13 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             }
             // The loop retries quietly, which used to hide why a ring never happens (a tracker
             // refusing the request, a missing sound service). Say so - once per distinct reason.
+            // Google trackers only, while that path is experimental: the message is diagnostic
+            // English, and the Find My path already reports through the card's label
             final String reason = update.getResult().getMessage();
-            if ((status == BleSoundTriggerStatus.FAILED || status == BleSoundTriggerStatus.NO_SOUND_SERVICE)
+            final BeaconData ringing = this.beacons.get(beaconId);
+            final boolean google = ringing != null
+                    && ExternalAccessory.isGoogle(ringing.getInfo().getOwnedBeaconAccessoryJson());
+            if (google && (status == BleSoundTriggerStatus.FAILED || status == BleSoundTriggerStatus.NO_SOUND_SERVICE)
                     && reason != null && !reason.equals(this.lastRingFailureShown)) {
                 this.lastRingFailureShown = reason;
                 Toast.makeText(this, this.getString(R.string.ring_failed_reason, reason), LENGTH_LONG).show();
@@ -1787,15 +1809,22 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             this.continuousPingDisposable.dispose();
         }
         // The last trigger may still be sounding (a DULT device plays until told otherwise or
-        // its own timeout), so tell it to stop rather than only not asking again
+        // its own timeout), so tell it to stop rather than only not asking again. Only when it
+        // was rung over DULT: an AirTag has no stop and would cost a connection for nothing.
         final BeaconData ringing = this.continuousPingBeaconId == null ? null
                 : this.beacons.get(this.continuousPingBeaconId);
-        if (wasRinging && ringing != null) {
-            final var async = AppDependencies.accessorySoundTrigger()
-                    .stopSound(this.getApplicationContext(), ringing.getInfo().getOwnedBeaconAccessoryJson())
-                    .subscribe(() -> Log.d(TAG, "Stop sent (or nothing to stop)"));
+        if (wasRinging && this.continuousPingLeftStoppableSound && ringing != null) {
+            final Disposable previous = this.pendingSoundStops.put(this.continuousPingBeaconId,
+                    AppDependencies.accessorySoundTrigger()
+                            .stopSound(this.getApplicationContext(),
+                                    ringing.getInfo().getOwnedBeaconAccessoryJson())
+                            .subscribe(() -> Log.d(TAG, "Stop sent (or nothing to stop)")));
+            if (previous != null) {
+                previous.dispose();
+            }
         }
         this.continuousPingDisposable = null;
+        this.continuousPingLeftStoppableSound = false;
 
         if (this.continuousPingBeaconId != null) {
             final FrameLayout container = this.dynamicCardsForTag.get(this.continuousPingBeaconId);
@@ -1822,28 +1851,6 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         Intent deviceInfoIntent = new Intent(this, DeviceInfoActivity.class);
         deviceInfoIntent.putExtra("beaconId", beaconId);
         deviceInfoActivityLauncher.launch(deviceInfoIntent);
-    }
-
-    /** Whether this build carries a Google Maps key; without one the map falls back to OSM. */
-    private boolean checkApiKey() {
-        try {
-            ApplicationInfo appInfo = getPackageManager().getApplicationInfo(getPackageName(), PackageManager.GET_META_DATA);
-            Bundle bundle = Objects.requireNonNull(appInfo.metaData);
-
-            String apiKey = bundle.getString("com.google.android.geo.API_KEY");
-
-            if (apiKey == null || apiKey.isBlank() || apiKey.equals("DEFAULT_API_KEY")) {
-                Log.w(TAG, "No Google Maps API key in secrets.properties; using OpenStreetMap");
-                return false;
-            }
-            return true;
-        } catch (PackageManager.NameNotFoundException e) {
-            Log.e(TAG, "Package name not found.", e);
-            throw new RuntimeException("Error getting package info", e);
-        } catch (NullPointerException e) {
-            Log.e(TAG, "Error accessing meta-data.", e); // Handle the case where meta-data is completely missing
-            throw new RuntimeException("Error accessing meta-data in manifest", e);
-        }
     }
 
     private void handleAuthAndShowDevices() {
@@ -2050,9 +2057,16 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         // reason when a session goes stale, and each failure calls this - so without the latch a
         // six-tag account would ask Apple for six codes, or sign out six times over. The check
         // and the set are both on the main thread, which is why a plain boolean is enough.
-        if (this.appleService == null
-                || this.alreadyAskingAboutTheSession
+        if (this.appleService == null) {
+            Log.d(TAG, "Not checking the session: there is no Apple service");
+            return;
+        }
+        if (this.alreadyAskingAboutTheSession
                 || (this.twoFactorAgain != null && this.twoFactorAgain.isShowing())) {
+            // **Logged, because a silent return here used to be indistinguishable from
+            // "checked, the session is fine".** Both left a failed fetch with no follow-up
+            // line in the log, and only one of them says anything about the session.
+            Log.d(TAG, "Not re-checking the session: a check is already in flight or on screen");
             return;
         }
         this.alreadyAskingAboutTheSession = true;
@@ -2062,7 +2076,15 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(needed -> {
                     if (needed.isEmpty()) {
-                        return; // nothing wrong with this session
+                        // **Logged, because this answer is half the diagnosis.** A fetch that
+                        // was refused while the session answers as healthy is not a dead
+                        // session - the reports endpoint itself is refusing (rate limiting,
+                        // flagging), and no re-login fixes that. Without the line, this
+                        // outcome and a check suppressed by the latch above produce the same
+                        // empty log.
+                        Log.i(TAG, "The session answers as healthy after a failed fetch, so the"
+                                + " refusal is specific to fetching rather than a dead session");
+                        return;
                     }
 
                     final List<PythonAuthService.AuthMethod> methods = needed.get();
@@ -2454,7 +2476,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         Log.d(TAG, "Going to add new marker for beaconId=" + beaconId);
 
         // 创建自定义标记图标
-        android.graphics.Bitmap iconBitmap;
+        Bitmap iconBitmap;
         // **Resolved from the theme, not read from the colour resource.** The two agree in every
         // built-in theme, including at night - and stop agreeing the moment system colours are
         // on, because DynamicColors rewrites the theme attribute and cannot rewrite a fixed
@@ -2678,12 +2700,11 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                         now,
                         DateUtils.MINUTE_IN_MILLIS
                 ).toString();
-                // Which network it came from, once there is more than one to come from
+                // Only Google is named: Apple is every other card's source, and labelling all of
+                // them would change the row for everyone who never set Google up
                 final String source = LocationReport.PROVENANCE_GOOGLE.equals(lastLocation.getProvenance())
                         ? this.getString(R.string.source_google)
-                        : LocationReport.PROVENANCE_LOCAL.equals(lastLocation.getProvenance())
-                        ? null
-                        : this.getString(R.string.source_apple);
+                        : null;
                 final String updated = this.getString(R.string.last_updated_x, timeAgo);
                 deviceLastUpdate.setText(source == null ? updated : updated + " · " + source);
                 // Nothing live to pulse for once the sighting has aged out.

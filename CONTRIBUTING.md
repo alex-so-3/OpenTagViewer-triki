@@ -62,8 +62,8 @@ Hooks are not versioned, so this is once per clone:
 git config core.hooksPath .githooks
 ```
 
-`.githooks/pre-commit` runs the translation check, plus flake8 and pyright over whatever
-Python you staged, and refuses to commit `secrets.properties`. It deliberately does not
+`.githooks/pre-commit` runs the translation check, flake8 and pyright over whatever Python you
+staged, the Java import check when you staged Java, and refuses to commit `secrets.properties`. It deliberately does not
 build or run tests — a hook that takes a minute gets bypassed with `--no-verify` within a
 day, and a routinely-bypassed hook is worse than none. Use `--no-verify` when you genuinely
 need to.
@@ -598,6 +598,7 @@ something else and a bug in a guard reports green while protecting nothing:
 | `exporter_version.py` | whether a release tag may disagree with the version in the source |
 | `release_notes.py` | the notes of a *published* release, so a parsing mistake is visible to everyone |
 | `fetch_contributors.py` | whether a merge actually credited the contributor, or quietly did not |
+| `check_java_imports.py` | the Java import style check, and through `--fix`, edits to Java source |
 
 The last is the odd one, and worth a sentence. It fails nothing and gates nobody's build - it
 regenerates a credits page. What its tests protect is the *reporting*: GitHub computes
@@ -675,6 +676,21 @@ The installs matter: pyright reports an unresolved import as an error, so withou
 
 `python/` is not clean yet and is excluded from CI's pyright step.
 
+### Fully qualified names in Java
+
+Write `Context context` with `import android.content.Context;`, not `android.content.Context
+context`. A long name is only for where the short one would clash: another type of that name is
+imported, declared in the file or in the same package, or an import would shadow a `java.lang`
+type. `android.R` next to the app's own `R` is the usual case.
+
+```bash
+python scripts/check_java_imports.py          # report, exit 1 on findings
+python scripts/check_java_imports.py --fix    # shorten them and add the imports
+```
+
+It reads the source alone, so it needs no Gradle and runs in under a second. It runs in
+`static-checks.yml` and fails the build, and the pre-commit hook runs it whenever a Java file is
+staged.
 ---
 
 ## Adding user-facing strings (Coding Agents)
@@ -840,6 +856,18 @@ python scripts/make_test_beacon_plist.py out.plist --days-old 730
 python scripts/make_locked_bundle_fixture.py
 ```
 
+### Comparing CPU emulators for the emulated Mac
+
+```bash
+scripts/adi-emulator-diff/run.sh /tmp/CoreADI.x86_64
+```
+
+Runs Apple's macOS CoreADI under Unicorn and under icicle with the same inputs and diffs the
+output; it exits non-zero on any difference. Unlike the scripts above it does need the network,
+to clone three repositories at pinned commits, but it sends nothing to Apple. Nobody needs to run
+it routinely; it exists for whoever wants to replace Unicorn. Why, what it showed and what it
+does not cover: [docs/emulated-mac-emulator-choice.md](docs/emulated-mac-emulator-choice.md).
+
 ### The locked-bundle fixture
 
 `app/src/androidTest/assets/locked_bundle_fixture.zip` is committed rather than built by the
@@ -859,7 +887,7 @@ run regardless: each AES entry carries a fresh random salt.
 
 | Workflow | When | What |
 | --- | --- | --- |
-| `static-checks.yml` | `app/**`, `scripts/**` changes | Translation check, pyright, string tooling tests. Seconds, no Android |
+| `static-checks.yml` | `app/**`, `scripts/**` changes | Translation check, pyright, tooling tests, Java import check. Seconds, no Android |
 | `build-debug.yml` | Android build inputs change | Instrumented tests on an emulator, JVM tests, Chaquopy bridge tests, debug APK. Also publishes the generated Room schemas as `room-schemas`, so a version bump made without an Android toolchain can still commit the JSON rule 1 requires |
 | `build-release.yml` | on release | Translation check, JVM tests, Chaquopy bridge tests, release APK |
 | `macos-scripts-python.yml` | `python/**` changes | Exporter and shared-package tests across Python 3.10–3.13 on macOS 14 |
@@ -870,6 +898,7 @@ run regardless: each AES entry carries a fresh random salt.
 | `native-stubs.yml` | `app/src/main/cpp/**`, `app/src/test/cpp/**` changes | Builds the stand-ins for Apple's two stubbed libraries on x86_64 and arm64 Linux and checks what they export and return. Seconds, no Android |
 | `adi-on-bionic.yml` | `app/src/main/cpp/**`, `adi-libraries.json`, `AdiFunction.java`, its own directory | Loads and initialises Apple's real ADI libraries on x86_64 and arm64 Linux under Android 9 and Android 14 bionic, with no emulator, and checks the pre-#232 stub still fails. About a minute cold, seconds warm |
 | `check-gsa-edge.yml` | daily, and every PR to `main` | Asks Apple's edge whether it still lets the app's and the exporter's sign-in and provisioning requests through, with their exact headers and no account. A scheduled failure opens an issue. Seconds |
+| `waiting-on-reporter.yml` | a comment on an issue, daily | Removes the `waiting on reporter` label when the issue's author replies. Daily, comments once on any labelled issue quiet for 14 days, and again only after somebody else has commented. Never closes anything. Both triggers run the copy on `main`, so a PR cannot exercise it; `workflow_dispatch` defaults to a dry run that prints what it would post |
 
 The instrumented job needs KVM on the runner; the workflow enables it first. It runs the same
 `:app:testEmulatorDebugAndroidTest` managed device you run locally, so there is no second

@@ -24,36 +24,21 @@ This project is a relatively polished looking Android/Java UI-wrapper around the
 <br>
 
 > [!IMPORTANT]
-> **This is a fork** that adds a second location network and on-device
-> tools on top of OpenTagViewer. Everything after the "About this fork" section is the original
-> app's README.
+> **This is a fork** that adds on-device tools for one tag firmware on top of OpenTagViewer.
+> Everything after the "About this fork" section is the original app's README.
 
 ## About this fork
 
-- **Google Find Hub trackers.** Trackers of your Google account can be added as devices
-  (*Add from Google Find Hub*), or linked to an existing device (*Link Google tracker*). A tag
-  that advertises on both networks is then one device in the app, with the location reports of
-  both merged into its position and history. The map card says which network a position came
-  from. Google is asked for fresh locations only when you refresh a tag.
-- **Ringing and "Nearby" for Google trackers**, over Bluetooth with the owner ring of the Find Hub
-  protocol.
-- **OpenHaystack keys from a `.keys` file** (*Add OpenHaystack key*), fetched through your Apple
-  account like any self-made tag. Files with several keys (tags that rotate through them, such as
-  Everytag) are imported whole.
 - **Device settings and firmware updates** for tags running
   [find-my-triki](https://github.com/alex-so-3/find-my-triki): interval, TX power, motion
-  threshold, networks, password, and a firmware update from a `.zip` over Nordic Secure DFU. The
-  configuration service is modelled on Everytag's, but Everytag itself is not supported here: it
-  accepts connections only briefly, under a separate address, and some settings mean something
-  else there.
-- Ring failures are shown instead of being retried silently; works without a Google Maps API key
-  (falls back to OpenStreetMap).
+  threshold, networks, password, and a firmware update from a `.zip` over Nordic Secure DFU
+  (*Device settings* in a self-made tag's menu). The configuration service is modelled on
+  Everytag's, but Everytag itself is not supported here: it accepts connections only briefly,
+  under a separate address, and some settings mean something else there.
 
-Google reports come from a small self-hosted service, [googlefind-service](https://github.com/alex-so-3/googlefind-service) (Docker, GPL-3.0, built on
-GoogleFindMyTools). Set it up once, then enter its address and token in
-*Settings → Extra location sources* (optional HTTP Basic Auth for a reverse proxy).
-
-Build as described in [CONTRIBUTING.md](./CONTRIBUTING.md). A Google Maps key in
+Everything else, including Google Find Hub trackers through
+[googlefind-service](https://github.com/alex-so-3/googlefind-service), is the same as in
+OpenTagViewer. Build as described in [CONTRIBUTING.md](./CONTRIBUTING.md); a Google Maps key in
 `secrets.properties` is optional.
 
 > [!WARNING]
@@ -86,7 +71,7 @@ Build as described in [CONTRIBUTING.md](./CONTRIBUTING.md). A Google Maps key in
 | **Self-made tags** ([OpenHaystack](https://github.com/seemoo-lab/openhaystack), [Macless Haystack](https://github.com/dchristl/macless-haystack)) | ✅ | Works; requires creating an export by [CLI](https://github.com/parawanderer/OpenTagViewer/wiki/How-To:-Export-AirTags-With-The-CLI) or [Wizard](https://github.com/parawanderer/OpenTagViewer/wiki/How-To:-Export-AirTags) |
 | **Your own iPhone, iPad or Mac** | ⚠️ | Partial coverage (see issue [#131](https://github.com/parawanderer/OpenTagViewer/issues/131)) |
 | **A tag someone shared with you** through Apple's own sharing | ❌ | Only the account that *owns* a tag can export it. Ask the owner to export it and send you the zip |
-| **Google Find Hub trackers** | ✅ (this fork) | Through [googlefind-service](https://github.com/alex-so-3/googlefind-service) – see "About this fork" |
+| **Google Find Hub trackers** | 🧪 | Experimental. Needs a self-hosted service, see the [setup guide](https://github.com/parawanderer/OpenTagViewer/wiki/%5BGoogle%5D-How-To:-Find-Hub-Trackers). An on-device version is [#257](https://github.com/parawanderer/OpenTagViewer/issues/257) |
 | **Tile, Samsung SmartTag** | ❌ | Different networks entirely, with nothing in common with Apple's. |
 
 > [!NOTE]
