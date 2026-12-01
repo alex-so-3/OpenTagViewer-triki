@@ -111,8 +111,6 @@
     <string name="map_provider_osm">OpenStreetMap</string>
     <string name="maps_api_key_missing_title">Clé API Google Maps manquante</string>
     <string name="maps_api_key_missing_message">Cette version ne contient pas de clé API Google Maps, la carte ne se chargera donc pas. Ajoutez MAPS_API_KEY à secrets.properties et recompilez, ou choisissez un autre fournisseur de cartes dans les paramètres.</string>
-    <string name="resolving_tags_banner">Localisation de vos balises pour la première fois. Elles apparaissent au fur et à mesure, les plus récemment vues d’abord : veuillez laisser l’application ouverte.</string>
-    <string name="resolving_tags_banner_progress">Localisation de vos balises (%1$d sur %2$d). Elles apparaissent au fur et à mesure, les plus récemment vues d’abord : veuillez laisser l’application ouverte.</string>
     <string name="anisette_mode_title">Données de connexion</string>
     <string name="anisette_mode_local">Sur cet appareil</string>
     <string name="anisette_mode_remote">Serveur distant</string>
@@ -214,8 +212,6 @@ Vos balises et leur historique de position restent sur ce téléphone — rien n
     <string name="vendor_lookup_hint">%1$s est un identifiant d’entreprise Bluetooth SIG. Touchez pour le rechercher et découvrir qui a fabriqué cet accessoire.</string>
     <string name="rename_failed_title">Le nom n’a pas été modifié</string>
     <string name="rename_failed_message">Cette balise est nommée dans votre compte Apple : la renommer doit donc atteindre Apple, ce qui vient d’échouer. Rien n’a été modifié. Vérifiez votre connexion et réessayez.</string>
-    <string name="icloud_fetch_from_settings_subtitle">Ajouter les balises de votre compte, ou mettre à jour celles déjà présentes</string>
-    <string name="icloud_fetch_from_settings_linked">Associé à votre compte Apple. Touchez pour rechercher des balises nouvelles ou modifiées.</string>
     <string name="icloud_link_account_action">Associer des balises via le compte Apple</string>
     <string name="tag_ignored_summary">Aucune mise à jour depuis des mois – recherche en pause</string>
     <string name="tag_ignored_retry">Vérifier maintenant</string>
@@ -236,7 +232,6 @@ Vos balises et leur historique de position restent sur ce téléphone — rien n
     <string name="battery_level_very_low">Critique (~5-10%) – presque épuisée</string>
     <string name="battery_level_icloud_only">Seules les balises lues depuis iCloud mettent cette valeur à jour. Une balise importée depuis un fichier conserve la valeur qu’elle avait lors de l’export.</string>
     <string name="icloud_unlink_title">Dissocier mon compte Apple</string>
-    <string name="icloud_unlink_subtitle">Empêcher cette application de lire les balises de votre compte</string>
     <string name="icloud_unlink_confirm_title">Dissocier votre compte Apple ?</string>
     <string name="icloud_unlink_confirm_message">Cette application cessera de lire vos balises depuis Apple. Les balises déjà importées restent sur cet appareil, avec leur historique de localisation — mais elles ne seront plus mises à jour depuis votre compte.
 
@@ -248,7 +243,6 @@ Vous pourrez réassocier votre compte plus tard. Le code de votre appareil Apple
     <string name="icloud_unlink_failed">Impossible de dissocier votre compte Apple. Veuillez réessayer.</string>
     <string name="no_app_to_open_a_map_with">Aucune application de ce téléphone ne peut ouvrir une carte</string>
     <string name="icloud_loading_opening_account">Ouverture de votre compte Apple…</string>
-    <string name="icloud_loading_waiting_for_location_check">En attente de la fin de la recherche de position…</string>
     <string name="export_logs">Exporter les journaux</string>
     <string name="log_file_has_been_exported_successfully">Le fichier journal a bien été exporté</string>
     <string name="failed_to_export_log_file">Impossible d’exporter le fichier journal</string>
@@ -334,7 +328,6 @@ Vous pouvez configurer cela maintenant, ou à tout moment depuis les réglages.<
     <string name="battery_short_low">faible</string>
     <string name="battery_short_very_low">critique</string>
     <string name="battery">Batterie</string>
-    <string name="nearby_now_with_battery_and_signal">À proximité (%2$s) · Batterie %1$s</string>
     <string name="heard_over_bluetooth">Par Bluetooth</string>
     <string name="last_seen">Dernière détection</string>
     <string name="signal">Signal</string>
@@ -355,6 +348,18 @@ Vous pouvez configurer cela maintenant, ou à tout moment depuis les réglages.<
     <string name="left_behind_seconds_explainer">Combien de temps un tag doit rester inaudible avant que l\'application décide que vous l\'avez oublié. Elle écoute à pleine puissance à partir de la moitié de ce délai, donc un délai plus court avertit plus tôt et consomme plus de batterie.</string>
     <string name="left_behind_sound">Son de l\'alarme</string>
     <string name="left_behind_sound_default">Son d\'alarme par défaut</string>
+    <string name="history_retention_title">Conserver l’historique de localisation</string>
+    <string name="history_retention_forever">Indéfiniment</string>
+    <string name="history_retention_1_year">1 an</string>
+    <string name="history_retention_6_months">6 mois</string>
+    <string name="history_retention_3_months">3 mois</string>
+    <string name="history_retention_1_month">1 mois</string>
+    <string name="history_retention_confirm_title">Supprimer l’historique plus ancien ?</string>
+    <string name="history_retention_confirm_message">Les positions plus anciennes que la durée choisie sont supprimées maintenant, puis à chaque démarrage de l’application. Cela inclut l’historique que vous avez importé. Chaque balise garde sa dernière position connue.
+
+Cette action est irréversible. Exportez d’abord l’historique si vous voulez en garder une copie.</string>
+    <string name="history_retention_confirm_button">Supprimer</string>
+    <string name="history_retention_delete_failed">Impossible de supprimer l’historique plus ancien. L’application réessaiera au prochain démarrage.</string>
     <string name="icloud_membership_unreadable_title">Reconnectez votre compte Apple</string>
     <string name="icloud_membership_unreadable_message">Cette application a une connexion à votre compte Apple enregistrée, mais ne parvient plus à la lire. Les clés nécessaires sont conservées dans le stockage sécurisé de cet appareil et ne peuvent pas être récupérées : la connexion doit donc être refaite.
 
@@ -394,8 +399,6 @@ Si Apple a simplement refusé la requête, il vaut mieux attendre et réessayer.
     <string name="anisette_report_crash">Signaler ce téléphone</string>
     <string name="anisette_crash_report_body">La bibliothèque de connexion d\'Apple plante dès son chargement sur ce téléphone. Elle fonctionne sur la plupart des téléphones, et nous ne savons pas encore ce que les appareils concernés ont en commun.\n\nOpenTagViewer utilise désormais un serveur pour cette étape : vous pouvez vous connecter et utiliser l\'app normalement. Un rapport avec les informations ci-dessous nous aide à trouver la cause.</string>
     <string name="login_failed_refused_before_password">Apple a refusé de commencer la connexion à cet identifiant Apple avant même de vérifier votre mot de passe : le saisir à nouveau ne changera rien. Vérifiez que vous pouvez vous connecter sur account.apple.com et si Apple vous y demande quelque chose. Un serveur distant présente un autre appareil à Apple, cela vaut la peine d\'essayer. Apple a répondu : %1$s</string>
-    <string name="extra_sources">Sources de localisation supplémentaires (expérimental)</string>
-    <string name="extra_sources_subtitle">Traceurs Google Find Hub</string>
     <string name="extra_sources_explainer">Expérimental. Localisez les traceurs de votre compte Google via votre propre service googlefind. Ajoutez-les comme appareils, ou associez-les à un appareil pour afficher les rapports des deux réseaux sur un seul repère.</string>
     <string name="google_find_hub_explainer">Rapports des traceurs de votre compte Google, via un service googlefind. Les nouvelles positions ne sont demandées que lorsque vous actualisez une balise.</string>
     <string name="server_url">Adresse du serveur</string>
@@ -454,4 +457,64 @@ Si Apple a simplement refusé la requête, il vaut mieux attendre et réessayer.
     <string name="device_password_length">Le mot de passe doit comporter exactement 8 caractères</string>
     <string name="device_settings_written">Enregistré – l\'appareil redémarre avec les nouveaux réglages</string>
     <string name="google_named_place_x_y">Google : %1$s, %2$s</string>
+    <string name="battery_icon_description">Batterie %1$s</string>
+    <string name="anisette_login_needs_coreadi">Ce téléphone n\'a pas pu télécharger un fichier nécessaire depuis Apple (macOS CoreADI). Téléchargez l\'image disque d\'iTunes 12.8.3 via le lien ci-dessous, sur un ordinateur ou dans votre navigateur, placez-la sur ce téléphone et choisissez-la ici. Un serveur peut toujours vous connecter, mais la position de vos balises ne se chargera pas par son intermédiaire.</string>
+    <string name="anisette_local_needs_coreadi">Ce téléphone n\'a pas pu télécharger un fichier nécessaire depuis Apple (macOS CoreADI). Téléchargez l\'image disque d\'iTunes 12.8.3 sur un ordinateur ou dans votre navigateur, placez-la sur ce téléphone et choisissez-la ici.</string>
+    <string name="anisette_coreadi_copy_link">Copier le lien de téléchargement</string>
+    <string name="finding_tags_banner">Recherche de vos balises… encore %1$d. Laissez l\'application ouverte.</string>
+    <string name="import_choice_exporter">Balises de l\'exportateur OpenTagViewer</string>
+    <string name="import_choice_openhaystack">Clé OpenHaystack</string>
+    <string name="import_choice_google">Google Find Hub (expérimental)</string>
+    <string name="import_choice_exporter_subtitle">Le fichier .zip créé par l\'exportateur OpenTagViewer</string>
+    <string name="import_choice_openhaystack_subtitle">Un fichier .keys d\'OpenHaystack</string>
+    <string name="import_choice_google_subtitle">Les traceurs de votre compte Google</string>
+    <string name="icloud_link_title">Lien Apple iCloud</string>
+    <string name="icloud_link_subtitle_linked">Associé. Touchez pour chercher de nouvelles balises ou dissocier.</string>
+    <string name="icloud_link_subtitle_unlinked">Non associé. Touchez pour récupérer vos balises depuis votre compte Apple.</string>
+    <string name="settings_google_find_hub">Google Find Hub (expérimental)</string>
+    <string name="settings_google_find_hub_subtitle">Les traceurs de votre compte Google</string>
+    <string name="icloud_link_status_linked">Associé à votre compte Apple</string>
+    <string name="icloud_link_status_linked_detail">Ce téléphone peut relire vos balises depuis iCloud sans code d\'appareil.</string>
+    <string name="icloud_link_status_unlinked">Non associé</string>
+    <string name="icloud_link_status_unlinked_detail">Connectez-vous une fois avec le code d\'un de vos appareils Apple. Ensuite, chercher de nouvelles balises ne prend qu\'une touche.</string>
+    <string name="icloud_link_connect_button">Connecter les balises depuis iCloud</string>
+    <string name="icloud_link_check_button">Chercher de nouvelles balises</string>
+    <string name="onboarding_step">Étape %1$d sur %2$d</string>
+    <string name="onboarding_tags_title">Récupérez vos balises</string>
+    <string name="onboarding_tags_body">Lisez vos balises depuis votre compte iCloud. Vous pourrez aussi importer plus tard un fichier de l\'exportateur, depuis le menu de la carte.</string>
+    <string name="onboarding_later">Plus tard</string>
+    <string name="onboarding_nearby_title">Balises à proximité</string>
+    <string name="onboarding_nearby_body">Le Bluetooth indique quand une balise est proche et permet de la faire sonner. La localisation vous montre sur la carte.</string>
+    <string name="onboarding_allow">Autoriser</string>
+    <string name="onboarding_updates_title">Nouvelles versions</string>
+    <string name="onboarding_updates_yes">Vérifier chaque jour</string>
+    <string name="onboarding_updates_no">Non merci</string>
+    <string name="updates_explained">Vérifier une fois par jour sur GitHub si une nouvelle version de l\'app existe ? GitHub voit alors votre adresse IP.</string>
+    <string name="updates_title">Mises à jour de l\'app</string>
+    <string name="updates_subtitle_off">Version %1$s · Vérification désactivée</string>
+    <string name="updates_subtitle_unchecked">Version %1$s · Pas encore vérifié</string>
+    <string name="updates_subtitle_current">Version %1$s · À jour</string>
+    <string name="updates_subtitle_available">Version %1$s · %2$s disponible</string>
+    <string name="updates_checking">Vérification sur GitHub…</string>
+    <string name="updates_check_failed">Impossible de joindre GitHub. Réessayez plus tard.</string>
+    <string name="updates_turn_on">Activer</string>
+    <string name="updates_turn_off">Désactiver</string>
+    <string name="updates_check_now">Vérifier maintenant</string>
+    <string name="updates_open_release">Ouvrir la page de version</string>
+    <string name="updates_available">La version %1$s est disponible</string>
+    <string name="updates_update">Mettre à jour</string>
+    <string name="onboarding_setup">Configuration</string>
+    <string name="settings_section_appearance">Apparence</string>
+    <string name="settings_section_tags">Balises</string>
+    <string name="settings_section_app">Application</string>
+    <string name="anisette_coreadi_card_title">Impossible de télécharger un fichier d\'Apple</string>
+    <string name="remove_tag_also_erase_history">Supprimer aussi son historique de localisation. Importer à nouveau la balise ne le restaurera pas.</string>
+    <string name="remove_tags_also_erase_history">Supprimer aussi leur historique de localisation. Importer à nouveau les balises ne le restaurera pas.</string>
+    <string name="logout_also_erase_data">Effacer aussi toutes les balises de ce téléphone, avec leurs clés et leur historique de localisation, ainsi que l’association iCloud</string>
+    <string name="erase_all_data_title">Effacer toutes les données</string>
+    <string name="erase_all_data_subtitle">Supprimer toutes les balises, leurs clés et leur historique de localisation de ce téléphone, et se déconnecter</string>
+    <string name="erase_all_data_confirm_title">Effacer toutes les données ?</string>
+    <string name="erase_all_data_confirm_message">Toutes les balises de ce téléphone sont supprimées, avec leurs clés et leur historique de localisation, ainsi que les importations dont elles proviennent et l’association iCloud. Vous êtes déconnecté de votre compte Apple. Vos réglages sont conservés.\n\nCette action est irréversible. Une balise importée depuis un fichier ne revient qu’en important à nouveau ce fichier.\n\nCela ne retire pas l’application de votre compte Apple. Cela doit se faire sur un appareil Apple.</string>
+    <string name="erase_all_data_confirm_button">Effacer</string>
+    <string name="error_erasing_data">Impossible de tout effacer sur ce téléphone, vous êtes donc toujours connecté. Vos balises sont toujours là, mais l’association iCloud a peut-être déjà été supprimée. Réessayez.</string>
 </resources>

@@ -12,11 +12,15 @@ import com.chaquo.python.android.AndroidPlatform;
 import com.google.android.material.color.DynamicColors;
 
 import dev.wander.android.opentagviewer.anisette.AppleLibraryProbeService;
+import dev.wander.android.opentagviewer.anisette.MacAdiService;
 import dev.wander.android.opentagviewer.db.datastore.UserSettingsDataStore;
+import dev.wander.android.opentagviewer.db.repo.LocationHistoryRetention;
 import dev.wander.android.opentagviewer.db.repo.UserSettingsRepository;
 import dev.wander.android.opentagviewer.db.repo.model.UserSettings;
 import dev.wander.android.opentagviewer.db.room.OpenTagViewerDatabase;
 import dev.wander.android.opentagviewer.service.NearbyScanService;
+import dev.wander.android.opentagviewer.util.rx.UndeliverableErrors;
+import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 import java.io.FileInputStream;
@@ -35,9 +39,13 @@ public class OpenAirTagApplication extends Application {
         // like any other process of the app, and it exists to load one library and possibly die.
         // Starting Python there would unpack Chaquopy's assets from two processes at once, and
         // resuming the background scan would start a second scanner. See AppleLibraryProbeService.
-        if (isTheAppleLibraryProbe()) {
+        // The emulated Mac's process is the same: it exists to run one emulator. See MacAdiService.
+        if (isTheAppleLibraryProbe() || isTheEmulatedMac()) {
             return;
         }
+
+        // A fetch that fails after its screen was rebuilt must not take the app down with it.
+        RxJavaPlugins.setErrorHandler(UndeliverableErrors.handler());
 
         // What PyApplication did, which this used to extend. Done by hand so the line above can
         // come first.
@@ -50,10 +58,15 @@ public class OpenAirTagApplication extends Application {
         this.setupTheme();
         this.setupSystemColors();
         this.resumeBackgroundScanIfEnabled();
+        this.deleteHistoryOlderThanChosen();
     }
 
     private boolean isTheAppleLibraryProbe() {
         return this.processName().endsWith(AppleLibraryProbeService.PROCESS_SUFFIX);
+    }
+
+    private boolean isTheEmulatedMac() {
+        return this.processName().endsWith(MacAdiService.PROCESS_SUFFIX);
     }
 
     private String processName() {
@@ -101,6 +114,39 @@ public class OpenAirTagApplication extends Application {
                 }
             } catch (final Exception e) {
                 Log.w(TAG, "Could not read whether to scan in the background", e);
+            }
+        });
+    }
+
+    /**
+     * Deletes location history older than the period chosen in Settings, if one was.
+     *
+     * <p>At start because that is the one moment every process passes through, the background
+     * scan's included. Off the main thread for the same reason as the scan above, and because the
+     * delete can take a while on a large history.
+     *
+     * <p><b>With the default, keep everything, this reads one setting and stops</b>: it never
+     * opens the database, so nothing changes for anyone who has not chosen a period. Nor does it
+     * create a database that does not exist yet, since there is nothing in it to delete.
+     */
+    private void deleteHistoryOlderThanChosen() {
+        Schedulers.io().scheduleDirect(() -> {
+            try {
+                final int days = new UserSettingsRepository(UserSettingsDataStore.getInstance(this))
+                        .getUserSettings()
+                        .resolveHistoryRetentionDays();
+
+                if (days == UserSettings.HISTORY_RETENTION_FOREVER || this.isFirstRun()) {
+                    return;
+                }
+
+                final int deleted = LocationHistoryRetention.of(this).pruneAtStart(days).blockingGet();
+                Log.i(TAG, "Kept " + days + " days of location history; deleted "
+                        + deleted + " older reports");
+            } catch (final Exception e) {
+                // Tried again at the next start. Keeping history a little longer than asked is
+                // not worth interrupting anybody over.
+                Log.w(TAG, "Could not delete location history older than the chosen period", e);
             }
         });
     }

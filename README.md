@@ -9,11 +9,12 @@
 [![Release](https://github.com/parawanderer/OpenTagViewer/actions/workflows/build-release.yml/badge.svg)](https://github.com/parawanderer/OpenTagViewer/actions/workflows/build-release.yml)
 [![Apple's ADI libraries](https://github.com/parawanderer/OpenTagViewer/actions/workflows/check-adi-libraries.yml/badge.svg)](https://github.com/parawanderer/OpenTagViewer/actions/workflows/check-adi-libraries.yml)
 [![Apple's sign-in edge](https://github.com/parawanderer/OpenTagViewer/actions/workflows/check-gsa-edge.yml/badge.svg)](https://github.com/parawanderer/OpenTagViewer/actions/workflows/check-gsa-edge.yml)
-[![Project Status: Inactive](https://www.repostatus.org/badges/latest/inactive.svg)](https://www.repostatus.org/#inactive)
 
 
 > [!NOTE]
-> This app is feature-complete as of app version `1.1.0` as far as the original author is concerned. Contributions are welcome and will be reviewed - get started through reading [CONTRIBUTING.md](./CONTRIBUTING.md) (and optionally having your agent read [AGENTS.md](./AGENTS.md)) which contain all details to get up and running.
+> This project is maintained by whoever works on it. @parawanderer started it and still uses it, but there is no roadmap and no promised review time.
+>
+> If you want something fixed or added, the quickest way is to do it yourself. [CONTRIBUTING.md](./CONTRIBUTING.md) has the setup, and [AGENTS.md](./AGENTS.md) has the rules if you work with an agent. Anything is fine as long as the existing flow keeps working and stays the default. People who keep contributing can get write access, and any collaborator can approve another's pull request.
 
 
 This is an **<img src="https://github.com/user-attachments/assets/aa0531f6-6a5e-4c9f-b3c4-dfc3899c8a49" width="20"/> Android App** to allow you to view/track your **<img src="https://github.com/user-attachments/assets/fa3b912f-d204-4252-9449-465eb62f128c" height="20"/> official Apple AirTags**. It was made because Apple does not make any official app or webpage that lets you do this.
@@ -74,9 +75,6 @@ OpenTagViewer. Build as described in [CONTRIBUTING.md](./CONTRIBUTING.md); a Goo
 | **Google Find Hub trackers** | 🧪 | Experimental. Needs a self-hosted service, see the [setup guide](https://github.com/parawanderer/OpenTagViewer/wiki/%5BGoogle%5D-How-To:-Find-Hub-Trackers). An on-device version is [#257](https://github.com/parawanderer/OpenTagViewer/issues/257) |
 | **Tile, Samsung SmartTag** | ❌ | Different networks entirely, with nothing in common with Apple's. |
 
-> [!NOTE]
-> This app (currently) reads Apple's Find My network. Anything not on that network cannot be tracked with it, no matter how similar the device looks.
-
 
 ## How To Use 📖
 
@@ -136,5 +134,3 @@ What is known so far is collected in [docs/owner-connected-tags.md](./docs/owner
 
 
 ### License: MIT
-
-Do with it whatever you like, I don't really care :P

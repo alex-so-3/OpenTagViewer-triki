@@ -110,8 +110,6 @@
     <string name="map_provider_amap">AMap (高德地图)</string>
     <string name="maps_api_key_missing_title">Google マップ API キーがありません</string>
     <string name="maps_api_key_missing_message">このビルドには Google マップ API キーがないため、地図を読み込めません。secrets.properties に MAPS_API_KEY を追加してビルドし直すか、設定で別の地図プロバイダを選択してください。</string>
-    <string name="resolving_tags_banner">タグの位置を初めて特定しています。見つかったものから順に、最近確認されたものから表示されます。アプリを開いたままにしてください。</string>
-    <string name="resolving_tags_banner_progress">タグの位置を特定しています（%2$d 件中 %1$d 件）。見つかったものから順に、最近確認されたものから表示されます。アプリを開いたままにしてください。</string>
     <string name="anisette_mode_title">サインインデータ</string>
     <string name="anisette_mode_local">この端末で生成</string>
     <string name="anisette_mode_remote">リモートサーバー</string>
@@ -213,8 +211,6 @@
     <string name="vendor_lookup_hint">%1$s は Bluetooth SIG の企業識別子です。タップすると、どこの製品か調べられます。</string>
     <string name="rename_failed_title">名前は変更されませんでした</string>
     <string name="rename_failed_message">このタグの名前は Apple アカウントにあるため、変更するには Apple に届く必要がありますが、今回は届きませんでした。何も変更されていません。接続を確認してもう一度お試しください。</string>
-    <string name="icloud_fetch_from_settings_subtitle">アカウントのタグを追加、または取り込み済みのタグを更新します</string>
-    <string name="icloud_fetch_from_settings_linked">Apple アカウントと連携済みです。タップすると新しいタグや変更を確認します。</string>
     <string name="icloud_link_account_action">Apple アカウントでタグを連携</string>
     <string name="tag_ignored_summary">数か月間更新がありません — 検索を停止中</string>
     <string name="tag_ignored_retry">今すぐ確認</string>
@@ -235,7 +231,6 @@
     <string name="battery_level_very_low">非常に低い（約5〜10%）— ほぼ空です</string>
     <string name="battery_level_icloud_only">この値を更新するのは iCloud から読み取ったタグだけです。ファイルから読み込んだタグは、書き出し時の値のままになります。</string>
     <string name="icloud_unlink_title">Apple アカウントの連携を解除</string>
-    <string name="icloud_unlink_subtitle">このアプリがアカウントからタグを読み取るのをやめます</string>
     <string name="icloud_unlink_confirm_title">Apple アカウントの連携を解除しますか？</string>
     <string name="icloud_unlink_confirm_message">このアプリは Apple からタグを読み取らなくなります。すでにインポートしたタグと位置情報履歴はこの端末に残りますが、アカウントからは更新されなくなります。
 
@@ -247,7 +242,6 @@
     <string name="icloud_unlink_failed">Apple アカウントの連携を解除できませんでした。もう一度お試しください。</string>
     <string name="no_app_to_open_a_map_with">この端末には地図を開けるアプリがありません</string>
     <string name="icloud_loading_opening_account">Apple アカウントを開いています…</string>
-    <string name="icloud_loading_waiting_for_location_check">位置情報の確認が終わるのを待っています…</string>
     <string name="export_logs">ログを書き出す</string>
     <string name="log_file_has_been_exported_successfully">ログファイルを書き出しました</string>
     <string name="failed_to_export_log_file">ログファイルを書き出せませんでした</string>
@@ -333,7 +327,6 @@
     <string name="battery_short_low">少</string>
     <string name="battery_short_very_low">危険</string>
     <string name="battery">バッテリー</string>
-    <string name="nearby_now_with_battery_and_signal">近くにあります（%2$s）· 電池 %1$s</string>
     <string name="heard_over_bluetooth">Bluetooth 経由</string>
     <string name="last_seen">最後の受信</string>
     <string name="signal">信号強度</string>
@@ -354,6 +347,18 @@
     <string name="left_behind_seconds_explainer">タグの信号が途絶えてから、置き忘れと判断するまでの時間です。その半分を過ぎると全力で探すため、短いほど早く知らせますが電池を多く使います。</string>
     <string name="left_behind_sound">アラーム音</string>
     <string name="left_behind_sound_default">既定のアラーム音</string>
+    <string name="history_retention_title">位置情報履歴の保存期間</string>
+    <string name="history_retention_forever">無期限</string>
+    <string name="history_retention_1_year">1 年</string>
+    <string name="history_retention_6_months">6 か月</string>
+    <string name="history_retention_3_months">3 か月</string>
+    <string name="history_retention_1_month">1 か月</string>
+    <string name="history_retention_confirm_title">古い履歴を削除しますか？</string>
+    <string name="history_retention_confirm_message">選択した期間より古い位置情報は、今すぐ削除され、以後はアプリを起動するたびに削除されます。インポートした履歴も対象です。各タグの最後の既知の位置は残ります。
+
+この操作は元に戻せません。コピーが必要な場合は、先に履歴をエクスポートしてください。</string>
+    <string name="history_retention_confirm_button">削除</string>
+    <string name="history_retention_delete_failed">古い履歴を削除できませんでした。次回アプリを起動したときに再試行します。</string>
     <string name="icloud_membership_unreadable_title">Apple アカウントを接続し直してください</string>
     <string name="icloud_membership_unreadable_message">このアプリには Apple アカウントとの接続が保存されていますが、読み取れなくなりました。必要な鍵はこの端末の安全な保管領域にあり、復元できません。そのため接続をやり直す必要があります。
 
@@ -394,8 +399,6 @@ Appleが要求を拒否しただけなら、少し待ってからもう一度お
     <string name="anisette_report_crash">この端末を報告</string>
     <string name="anisette_crash_report_body">この端末では、Apple のサインイン用ライブラリが読み込み直後にクラッシュします。ほとんどの端末では問題なく動作しており、影響を受ける端末の共通点はまだ分かっていません。\n\nOpenTagViewer はこの手順にサーバーを使うようになったため、サインインもアプリの利用も通常どおりできます。下の情報を添えて報告していただくと、原因の特定に役立ちます。</string>
     <string name="login_failed_refused_before_password">Apple はパスワードを確認する前に、この Apple ID へのサインインの開始を拒否しました。パスワードを入力し直しても解決しません。account.apple.com にサインインできるか、そこで Apple から何か求められていないかを確認してください。リモートサーバーを使うと Apple には別のデバイスとして見えるので、試す価値があります。Apple の応答: %1$s</string>
-    <string name="extra_sources">追加の位置情報ソース（試験運用）</string>
-    <string name="extra_sources_subtitle">Google Find Hub トラッカー</string>
     <string name="extra_sources_explainer">試験運用中の機能です。自分の googlefind サービス経由で Google アカウントのトラッカーを探します。デバイスとして追加するか、デバイスにリンクして両方のネットワークのレポートを 1 つのマーカーに表示できます。</string>
     <string name="google_find_hub_explainer">googlefind サービス経由の、Google アカウントのトラッカーのレポート。新しい位置はタグを更新したときだけ要求します。</string>
     <string name="server_url">サーバーのアドレス</string>
@@ -454,4 +457,64 @@ Appleが要求を拒否しただけなら、少し待ってからもう一度お
     <string name="device_password_length">パスワードはちょうど 8 文字にしてください</string>
     <string name="device_settings_written">保存しました – デバイスは新しい設定で再起動します</string>
     <string name="google_named_place_x_y">Google：%1$s、%2$s</string>
+    <string name="battery_icon_description">電池 %1$s</string>
+    <string name="anisette_login_needs_coreadi">この端末は Apple から必要なファイル（macOS CoreADI）をダウンロードできませんでした。下のリンクから iTunes 12.8.3 のディスクイメージをパソコンまたはブラウザでダウンロードし、この端末に置いてここで選択してください。サーバーでもサインインはできますが、タグの位置情報は読み込まれません。</string>
+    <string name="anisette_local_needs_coreadi">この端末は Apple から必要なファイル（macOS CoreADI）をダウンロードできませんでした。iTunes 12.8.3 のディスクイメージをパソコンまたはブラウザでダウンロードし、この端末に置いてここで選択してください。</string>
+    <string name="anisette_coreadi_copy_link">ダウンロードリンクをコピー</string>
+    <string name="finding_tags_banner">タグを探しています… 残り %1$d 個。アプリを開いたままにしてください。</string>
+    <string name="import_choice_exporter">OpenTagViewer エクスポーターのタグ</string>
+    <string name="import_choice_openhaystack">OpenHaystack キー</string>
+    <string name="import_choice_google">Google Find Hub（試験運用）</string>
+    <string name="import_choice_exporter_subtitle">OpenTagViewer エクスポーターで作成した .zip</string>
+    <string name="import_choice_openhaystack_subtitle">OpenHaystack の .keys ファイル</string>
+    <string name="import_choice_google_subtitle">Google アカウントのトラッカー</string>
+    <string name="icloud_link_title">Apple iCloud 連携</string>
+    <string name="icloud_link_subtitle_linked">連携済み。タップして新しいタグを確認するか、連携を解除します。</string>
+    <string name="icloud_link_subtitle_unlinked">未連携。タップして Apple アカウントからタグを取得します。</string>
+    <string name="settings_google_find_hub">Google Find Hub（試験運用）</string>
+    <string name="settings_google_find_hub_subtitle">Google アカウントのトラッカー</string>
+    <string name="icloud_link_status_linked">Apple アカウントと連携済み</string>
+    <string name="icloud_link_status_linked_detail">この端末はデバイスのパスコードなしで iCloud からタグを再取得できます。</string>
+    <string name="icloud_link_status_unlinked">未連携</string>
+    <string name="icloud_link_status_unlinked_detail">Apple デバイスのパスコードで一度だけ接続します。以降はワンタップで新しいタグを確認できます。</string>
+    <string name="icloud_link_connect_button">iCloud のタグを接続</string>
+    <string name="icloud_link_check_button">新しいタグを確認</string>
+    <string name="onboarding_step">ステップ %1$d / %2$d</string>
+    <string name="onboarding_tags_title">タグを取得</string>
+    <string name="onboarding_tags_body">iCloud アカウントからタグを読み込みます。エクスポーターのファイルは、後からマップのメニューで読み込むこともできます。</string>
+    <string name="onboarding_later">後で</string>
+    <string name="onboarding_nearby_title">近くのタグ</string>
+    <string name="onboarding_nearby_body">Bluetooth でタグが近くにあることを表示し、音を鳴らせます。位置情報でマップ上の現在地を表示します。</string>
+    <string name="onboarding_allow">許可</string>
+    <string name="onboarding_updates_title">新しいバージョン</string>
+    <string name="onboarding_updates_yes">毎日確認</string>
+    <string name="onboarding_updates_no">いいえ</string>
+    <string name="updates_explained">1 日 1 回、GitHub でアプリの新しいバージョンを確認しますか？確認時に GitHub にはあなたの IP アドレスが見えます。</string>
+    <string name="updates_title">アプリのアップデート</string>
+    <string name="updates_subtitle_off">バージョン %1$s · 確認はオフ</string>
+    <string name="updates_subtitle_unchecked">バージョン %1$s · 未確認</string>
+    <string name="updates_subtitle_current">バージョン %1$s · 最新</string>
+    <string name="updates_subtitle_available">バージョン %1$s · %2$s があります</string>
+    <string name="updates_checking">GitHub を確認中…</string>
+    <string name="updates_check_failed">GitHub に接続できませんでした。後でもう一度お試しください。</string>
+    <string name="updates_turn_on">オンにする</string>
+    <string name="updates_turn_off">オフにする</string>
+    <string name="updates_check_now">今すぐ確認</string>
+    <string name="updates_open_release">リリースページを開く</string>
+    <string name="updates_available">バージョン %1$s が公開されました</string>
+    <string name="updates_update">アップデート</string>
+    <string name="onboarding_setup">セットアップ</string>
+    <string name="settings_section_appearance">表示</string>
+    <string name="settings_section_tags">タグ</string>
+    <string name="settings_section_app">アプリ</string>
+    <string name="anisette_coreadi_card_title">Apple からファイルをダウンロードできませんでした</string>
+    <string name="remove_tag_also_erase_history">位置情報の履歴も削除する。タグを再度インポートしても元に戻りません。</string>
+    <string name="remove_tags_also_erase_history">位置情報の履歴も削除する。タグを再度インポートしても元に戻りません。</string>
+    <string name="logout_also_erase_data">このスマートフォン上のすべてのタグ（キーと位置情報の履歴を含む）と iCloud 連携も消去する</string>
+    <string name="erase_all_data_title">すべてのデータを消去</string>
+    <string name="erase_all_data_subtitle">このスマートフォンからすべてのタグ、キー、位置情報の履歴を削除してログアウトします</string>
+    <string name="erase_all_data_confirm_title">すべてのデータを消去しますか？</string>
+    <string name="erase_all_data_confirm_message">このスマートフォン上のすべてのタグが、キーと位置情報の履歴、インポート元のデータ、iCloud 連携とともに削除されます。Apple アカウントからログアウトします。設定はそのまま残ります。\n\nこの操作は取り消せません。ファイルからインポートしたタグは、そのファイルを再度インポートしない限り戻りません。\n\nこれによって Apple アカウントからこのアプリが削除されるわけではありません。削除は Apple デバイスで行う必要があります。</string>
+    <string name="erase_all_data_confirm_button">消去</string>
+    <string name="error_erasing_data">このスマートフォン上のすべてを消去できなかったため、ログインしたままです。タグは残っていますが、iCloud 連携はすでに削除されている可能性があります。もう一度お試しください。</string>
 </resources>

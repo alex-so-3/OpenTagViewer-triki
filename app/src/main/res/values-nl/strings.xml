@@ -110,8 +110,6 @@
     <string name="map_provider_amap">AMap (高德地图)</string>
     <string name="maps_api_key_missing_title">Google Maps API-sleutel ontbreekt</string>
     <string name="maps_api_key_missing_message">Deze build heeft geen Google Maps API-sleutel, dus de kaart wordt niet geladen. Voeg MAPS_API_KEY toe aan secrets.properties en bouw opnieuw, of kies een andere kaartaanbieder in de instellingen.</string>
-    <string name="resolving_tags_banner">Je tags worden voor het eerst gelokaliseerd. Ze verschijnen zodra ze gevonden zijn, meest recent gezien eerst — houd de app open.</string>
-    <string name="resolving_tags_banner_progress">Je tags worden gelokaliseerd (%1$d van %2$d). Ze verschijnen zodra ze gevonden zijn, meest recent gezien eerst — houd de app open.</string>
     <string name="anisette_mode_title">Aanmeldgegevens</string>
     <string name="anisette_mode_local">Op dit apparaat</string>
     <string name="anisette_mode_remote">Externe server</string>
@@ -213,8 +211,6 @@ Je tags en hun locatiegeschiedenis blijven op deze telefoon staan — er is niet
     <string name="vendor_lookup_hint">%1$s is een bedrijfs-id van de Bluetooth SIG. Tik erop om op te zoeken wie dit heeft gemaakt.</string>
     <string name="rename_failed_title">De naam is niet gewijzigd</string>
     <string name="rename_failed_message">Deze tag krijgt zijn naam uit je Apple-account, dus hernoemen moet Apple bereiken — en dat lukte zojuist niet. Er is niets gewijzigd. Controleer je verbinding en probeer het opnieuw.</string>
-    <string name="icloud_fetch_from_settings_subtitle">Voeg de tags uit je account toe, of werk de tags hier bij</string>
-    <string name="icloud_fetch_from_settings_linked">Gekoppeld aan je Apple-account. Tik om te zoeken naar nieuwe of gewijzigde tags.</string>
     <string name="icloud_link_account_action">Tags koppelen via Apple-account</string>
     <string name="tag_ignored_summary">Al maanden geen updates — zoeken gepauzeerd</string>
     <string name="tag_ignored_retry">Nu controleren</string>
@@ -235,7 +231,6 @@ Je tags en hun locatiegeschiedenis blijven op deze telefoon staan — er is niet
     <string name="battery_level_very_low">Kritiek laag (~5-10%) — bijna leeg</string>
     <string name="battery_level_icloud_only">Alleen tags die uit iCloud worden gelezen werken dit bij. Een tag die uit een bestand is geïmporteerd houdt de waarde van het moment van exporteren.</string>
     <string name="icloud_unlink_title">Koppeling met mijn Apple-account opheffen</string>
-    <string name="icloud_unlink_subtitle">Deze app leest dan geen tags meer uit je account</string>
     <string name="icloud_unlink_confirm_title">Koppeling met je Apple-account opheffen?</string>
     <string name="icloud_unlink_confirm_message">Deze app leest je tags dan niet meer bij Apple. Tags die je al hebt geïmporteerd blijven op dit apparaat staan, samen met hun locatiegeschiedenis — maar ze worden niet meer bijgewerkt vanuit je account.
 
@@ -247,7 +242,6 @@ Je kunt later opnieuw koppelen. Daarvoor heb je de toegangscode van je Apple-app
     <string name="icloud_unlink_failed">Kan de koppeling met je Apple-account niet opheffen. Probeer het opnieuw.</string>
     <string name="no_app_to_open_a_map_with">Geen app op deze telefoon kan een kaart openen</string>
     <string name="icloud_loading_opening_account">Je Apple-account wordt geopend…</string>
-    <string name="icloud_loading_waiting_for_location_check">Wachten tot de locatiecontrole klaar is…</string>
     <string name="export_logs">Logboeken exporteren</string>
     <string name="log_file_has_been_exported_successfully">Logbestand is geëxporteerd</string>
     <string name="failed_to_export_log_file">Kon het logbestand niet exporteren</string>
@@ -333,7 +327,6 @@ Je kunt dit nu instellen, of later altijd nog via Instellingen.</string>
     <string name="battery_short_low">laag</string>
     <string name="battery_short_very_low">kritiek</string>
     <string name="battery">Batterij</string>
-    <string name="nearby_now_with_battery_and_signal">In de buurt (%2$s) · Batterij %1$s</string>
     <string name="heard_over_bluetooth">Via bluetooth</string>
     <string name="last_seen">Laatst gehoord</string>
     <string name="signal">Signaal</string>
@@ -354,6 +347,18 @@ Je kunt dit nu instellen, of later altijd nog via Instellingen.</string>
     <string name="left_behind_seconds_explainer">Hoe lang een tag onhoorbaar moet blijven voordat de app besluit dat je hem hebt laten liggen. Vanaf de helft van die tijd luistert hij op vol vermogen, dus korter waarschuwt eerder en kost meer batterij.</string>
     <string name="left_behind_sound">Alarmgeluid</string>
     <string name="left_behind_sound_default">Standaard alarmgeluid</string>
+    <string name="history_retention_title">Locatiegeschiedenis bewaren</string>
+    <string name="history_retention_forever">Voor altijd</string>
+    <string name="history_retention_1_year">1 jaar</string>
+    <string name="history_retention_6_months">6 maanden</string>
+    <string name="history_retention_3_months">3 maanden</string>
+    <string name="history_retention_1_month">1 maand</string>
+    <string name="history_retention_confirm_title">Oudere geschiedenis verwijderen?</string>
+    <string name="history_retention_confirm_message">Posities die ouder zijn dan de gekozen periode worden nu verwijderd, en daarna elke keer dat de app start. Dat geldt ook voor geïmporteerde geschiedenis. Elke tag houdt zijn laatst bekende positie.
+
+Dit kan niet ongedaan worden gemaakt. Exporteer eerst de geschiedenis als je een kopie wilt.</string>
+    <string name="history_retention_confirm_button">Verwijderen</string>
+    <string name="history_retention_delete_failed">De oudere geschiedenis kon niet worden verwijderd. De app probeert het opnieuw bij de volgende start.</string>
     <string name="icloud_membership_unreadable_title">Verbind je Apple-account opnieuw</string>
     <string name="icloud_membership_unreadable_message">Deze app heeft een verbinding met je Apple-account opgeslagen, maar kan die niet meer lezen. De benodigde sleutels staan in de beveiligde opslag van dit apparaat en zijn niet te herstellen — de verbinding moet dus opnieuw worden gemaakt.
 
@@ -394,8 +399,6 @@ Als Apple het verzoek simpelweg weigerde, is even wachten en opnieuw proberen he
     <string name="anisette_report_crash">Deze telefoon melden</string>
     <string name="anisette_crash_report_body">Apples aanmeldbibliotheek crasht op deze telefoon zodra ze geladen wordt. Op de meeste telefoons werkt ze, en we weten nog niet wat de getroffen toestellen gemeen hebben.\n\nOpenTagViewer gebruikt voor die stap nu een server, dus je kunt gewoon aanmelden en de app normaal gebruiken. Een melding met de gegevens hieronder helpt ons de oorzaak te vinden.</string>
     <string name="login_failed_refused_before_password">Apple weigerde het inloggen met deze Apple ID te starten voordat je wachtwoord werd gecontroleerd, dus opnieuw intypen helpt niet. Controleer of je kunt inloggen op account.apple.com en of Apple daar iets van je vraagt. Een externe server stelt zich bij Apple voor als een ander apparaat, dat is het proberen waard. Apple meldde: %1$s</string>
-    <string name="extra_sources">Extra locatiebronnen (experimenteel)</string>
-    <string name="extra_sources_subtitle">Google Find Hub-trackers</string>
     <string name="extra_sources_explainer">Experimenteel. Vind de trackers in je Google-account via je eigen googlefind-service. Voeg ze toe als apparaat, of koppel ze aan een apparaat zodat de meldingen van beide netwerken op één markering staan.</string>
     <string name="google_find_hub_explainer">Meldingen van de trackers in je Google-account, via een googlefind-service. Nieuwe locaties worden alleen opgevraagd als je een tag vernieuwt.</string>
     <string name="server_url">Serveradres</string>
@@ -454,4 +457,64 @@ Als Apple het verzoek simpelweg weigerde, is even wachten en opnieuw proberen he
     <string name="device_password_length">Het wachtwoord moet precies 8 tekens hebben</string>
     <string name="device_settings_written">Opgeslagen – het apparaat start opnieuw met de nieuwe instellingen</string>
     <string name="google_named_place_x_y">Google: %1$s, %2$s</string>
+    <string name="battery_icon_description">Batterij %1$s</string>
+    <string name="anisette_login_needs_coreadi">Deze telefoon kon een benodigd bestand niet van Apple downloaden (macOS CoreADI). Download de iTunes 12.8.3-schijfkopie via de link hieronder, op een computer of in je browser, zet hem op deze telefoon en kies hem hier. Een server kan je nog steeds aanmelden, maar de locaties van je tags laden daar niet mee.</string>
+    <string name="anisette_local_needs_coreadi">Deze telefoon kon een benodigd bestand niet van Apple downloaden (macOS CoreADI). Download de iTunes 12.8.3-schijfkopie op een computer of in je browser, zet hem op deze telefoon en kies hem hier.</string>
+    <string name="anisette_coreadi_copy_link">Downloadlink kopiëren</string>
+    <string name="finding_tags_banner">Je tags worden gezocht… nog %1$d. Laat de app open.</string>
+    <string name="import_choice_exporter">Tags uit de OpenTagViewer-exporter</string>
+    <string name="import_choice_openhaystack">OpenHaystack-sleutel</string>
+    <string name="import_choice_google">Google Find Hub (experimenteel)</string>
+    <string name="import_choice_exporter_subtitle">De .zip die de OpenTagViewer-exporter maakte</string>
+    <string name="import_choice_openhaystack_subtitle">Een .keys-bestand uit OpenHaystack</string>
+    <string name="import_choice_google_subtitle">Trackers in je Google-account</string>
+    <string name="icloud_link_title">Apple iCloud-koppeling</string>
+    <string name="icloud_link_subtitle_linked">Gekoppeld. Tik om op nieuwe tags te controleren of te ontkoppelen.</string>
+    <string name="icloud_link_subtitle_unlinked">Niet gekoppeld. Tik om je tags uit je Apple-account op te halen.</string>
+    <string name="settings_google_find_hub">Google Find Hub (experimenteel)</string>
+    <string name="settings_google_find_hub_subtitle">Trackers in je Google-account</string>
+    <string name="icloud_link_status_linked">Gekoppeld aan je Apple-account</string>
+    <string name="icloud_link_status_linked_detail">Deze telefoon kan je tags opnieuw uit iCloud lezen zonder toegangscode.</string>
+    <string name="icloud_link_status_unlinked">Niet gekoppeld</string>
+    <string name="icloud_link_status_unlinked_detail">Maak één keer verbinding met de toegangscode van een van je Apple-apparaten. Daarna controleer je met één tik op nieuwe tags.</string>
+    <string name="icloud_link_connect_button">Tags uit iCloud koppelen</string>
+    <string name="icloud_link_check_button">Controleren op nieuwe tags</string>
+    <string name="onboarding_step">Stap %1$d van %2$d</string>
+    <string name="onboarding_tags_title">Haal je tags op</string>
+    <string name="onboarding_tags_body">Lees je tags uit je iCloud-account. Je kunt later ook een bestand van de exporter importeren, via het menu van de kaart.</string>
+    <string name="onboarding_later">Later</string>
+    <string name="onboarding_nearby_title">Tags in de buurt</string>
+    <string name="onboarding_nearby_body">Bluetooth laat zien wanneer een tag dichtbij is en laat hem afgaan. Locatie toont waar je bent op de kaart.</string>
+    <string name="onboarding_allow">Toestaan</string>
+    <string name="onboarding_updates_title">Nieuwe versies</string>
+    <string name="onboarding_updates_yes">Dagelijks controleren</string>
+    <string name="onboarding_updates_no">Nee, bedankt</string>
+    <string name="updates_explained">Eén keer per dag op GitHub controleren op een nieuwe versie van de app? GitHub ziet daarbij je IP-adres.</string>
+    <string name="updates_title">App-updates</string>
+    <string name="updates_subtitle_off">Versie %1$s · Controleren staat uit</string>
+    <string name="updates_subtitle_unchecked">Versie %1$s · Nog niet gecontroleerd</string>
+    <string name="updates_subtitle_current">Versie %1$s · Up-to-date</string>
+    <string name="updates_subtitle_available">Versie %1$s · %2$s beschikbaar</string>
+    <string name="updates_checking">GitHub controleren…</string>
+    <string name="updates_check_failed">GitHub is niet bereikbaar. Probeer het later opnieuw.</string>
+    <string name="updates_turn_on">Aanzetten</string>
+    <string name="updates_turn_off">Uitzetten</string>
+    <string name="updates_check_now">Nu controleren</string>
+    <string name="updates_open_release">Releasepagina openen</string>
+    <string name="updates_available">Versie %1$s is uit</string>
+    <string name="updates_update">Bijwerken</string>
+    <string name="onboarding_setup">Instellen</string>
+    <string name="settings_section_appearance">Weergave</string>
+    <string name="settings_section_tags">Tags</string>
+    <string name="settings_section_app">App</string>
+    <string name="anisette_coreadi_card_title">Kon een bestand van Apple niet downloaden</string>
+    <string name="remove_tag_also_erase_history">Ook de locatiegeschiedenis verwijderen. Opnieuw importeren van de tag brengt die niet terug.</string>
+    <string name="remove_tags_also_erase_history">Ook hun locatiegeschiedenis verwijderen. Opnieuw importeren van de tags brengt die niet terug.</string>
+    <string name="logout_also_erase_data">Ook alle tags op deze telefoon wissen, met hun sleutels en locatiegeschiedenis, en de iCloud-koppeling</string>
+    <string name="erase_all_data_title">Alle gegevens wissen</string>
+    <string name="erase_all_data_subtitle">Alle tags met hun sleutels en locatiegeschiedenis van deze telefoon verwijderen en uitloggen</string>
+    <string name="erase_all_data_confirm_title">Alle gegevens wissen?</string>
+    <string name="erase_all_data_confirm_message">Alle tags op deze telefoon worden verwijderd, met hun sleutels en locatiegeschiedenis, samen met de imports waar ze vandaan kwamen en de iCloud-koppeling. Je wordt uitgelogd bij je Apple-account. Je instellingen blijven bewaard.\n\nDit kan niet ongedaan worden gemaakt. Een tag die uit een bestand is geïmporteerd, komt alleen terug door dat bestand opnieuw te importeren.\n\nDe app wordt hiermee niet uit je Apple-account verwijderd. Dat moet op een Apple-apparaat gebeuren.</string>
+    <string name="erase_all_data_confirm_button">Wissen</string>
+    <string name="error_erasing_data">Niet alles op deze telefoon kon worden gewist, dus je bent nog ingelogd. Je tags zijn er nog, maar de iCloud-koppeling is mogelijk al verwijderd. Probeer het opnieuw.</string>
 </resources>

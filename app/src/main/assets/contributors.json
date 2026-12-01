@@ -4,7 +4,7 @@
       "login": "parawanderer",
       "profileUrl": "https://github.com/parawanderer",
       "avatar": "parawanderer.png",
-      "commits": 638
+      "commits": 779
     },
     {
       "login": "ubrt",
@@ -13,10 +13,28 @@
       "commits": 51
     },
     {
+      "login": "LiamJ74",
+      "profileUrl": "https://github.com/LiamJ74",
+      "avatar": "liamj74.png",
+      "commits": 4
+    },
+    {
+      "login": "alex-so-3",
+      "profileUrl": "https://github.com/alex-so-3",
+      "avatar": "alex-so-3.png",
+      "commits": 4
+    },
+    {
       "login": "SadGare",
       "profileUrl": "https://github.com/SadGare",
       "avatar": "sadgare.png",
       "commits": 4
+    },
+    {
+      "login": "sacca97",
+      "profileUrl": "https://github.com/sacca97",
+      "avatar": "sacca97.png",
+      "commits": 3
     },
     {
       "login": "hamza-lzr",
@@ -25,10 +43,22 @@
       "commits": 2
     },
     {
-      "login": "LiamJ74",
-      "profileUrl": "https://github.com/LiamJ74",
-      "avatar": "liamj74.png",
-      "commits": 2
+      "login": "ibrahim-iqbal",
+      "profileUrl": "https://github.com/ibrahim-iqbal",
+      "avatar": "ibrahim-iqbal.png",
+      "commits": 1
+    },
+    {
+      "login": "rubo77",
+      "profileUrl": "https://github.com/rubo77",
+      "avatar": "rubo77.png",
+      "commits": 4
+    },
+    {
+      "login": "NaoCoding",
+      "profileUrl": "https://github.com/NaoCoding",
+      "avatar": "naocoding.png",
+      "commits": 1
     },
     {
       "login": "jamorenom",

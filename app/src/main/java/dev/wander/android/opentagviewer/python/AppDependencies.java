@@ -12,7 +12,9 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+import dev.wander.android.opentagviewer.anisette.AnisetteForSession;
 import dev.wander.android.opentagviewer.anisette.AnisetteSource;
+import dev.wander.android.opentagviewer.anisette.EmulatedMacAnisette;
 import dev.wander.android.opentagviewer.anisette.LocalAnisette;
 import dev.wander.android.opentagviewer.ble.AccessorySoundTrigger;
 import dev.wander.android.opentagviewer.ble.BleAccessorySoundTrigger;
@@ -20,8 +22,12 @@ import dev.wander.android.opentagviewer.ble.FmdnRingTrigger;
 import dev.wander.android.opentagviewer.ble.RoutingSoundTrigger;
 import dev.wander.android.opentagviewer.python.icloud.ICloudService;
 import dev.wander.android.opentagviewer.python.icloud.PythonICloudService;
+import dev.wander.android.opentagviewer.db.repo.LocalDataEraser;
+import dev.wander.android.opentagviewer.db.repo.ThisPhonesTagData;
 import dev.wander.android.opentagviewer.db.repo.model.UserSettings;
 import dev.wander.android.opentagviewer.db.room.OpenTagViewerDatabase;
+import dev.wander.android.opentagviewer.db.repo.HistoryPruner;
+import dev.wander.android.opentagviewer.db.repo.LocationHistoryRetention;
 import dev.wander.android.opentagviewer.service.web.AnisetteServerTesterService;
 import dev.wander.android.opentagviewer.util.android.AddressLookup;
 import dev.wander.android.opentagviewer.util.history.HistoryArchiveImporter;
@@ -54,8 +60,14 @@ public final class AppDependencies {
      * How to build Anisette for a given settings object. A factory rather than an instance
      * because the real one needs a Context and the current settings, and neither exists when
      * this class is loaded.
+     *
+     * <p><b>The emulated Mac for a fresh sign-in, and the machine that signed it in for a
+     * restore.</b> The Android libraries {@link LocalAnisette} runs mint Android machines, which
+     * Apple no longer lets sign in to Find My, so new sign-ins get {@link EmulatedMacAnisette}.
+     * A session {@link LocalAnisette} established keeps it and is never moved onto a new machine:
+     * see {@link AnisetteForSession}.
      */
-    private static AnisetteFactory anisetteFactory = LocalAnisette::new;
+    private static AnisetteFactory anisetteFactory = AnisetteForSession::create;
 
     /** Builds the Anisette source for a screen, given where it is running and who is signed in. */
     public interface AnisetteFactory {
@@ -127,6 +139,17 @@ public final class AppDependencies {
      */
     private static BundleBuilder bundleBuilder = new ChaquopyBundleBuilder();
 
+    /**
+     * Erases the user's tags, keys and history from this phone, for Settings.
+     *
+     * <p><b>Here so a test can press the button without it doing the thing.</b> The instrumented
+     * suite runs against the real on-device database, which on somebody's own phone holds their
+     * tags; a test of the erase button that really erased would wipe them. So a test checks the
+     * screen calls this, {@code RemovingATagForgetsItsKeysTest} checks what the real one deletes,
+     * against an in-memory database, and {@code ThisPhonesTagDataTest} the order it does it in.
+     */
+    private static Function<Context, LocalDataEraser> dataEraserFactory = ThisPhonesTagData::of;
+
     /** Builds the blocking history importer for the My Devices screen. */
     private static Function<Context, HistoryArchiveImporter> historyImporterFactory =
             context -> new HistoryImporter(OpenTagViewerDatabase.getInstance(
@@ -159,6 +182,27 @@ public final class AppDependencies {
     public static void replaceGeocoder(
             final BiFunction<Context, Locale, AddressLookup> replacement) {
         geocoderFactory = replacement;
+    }
+
+    /**
+     * Deletes location history older than the period chosen in Settings.
+     *
+     * <p><b>Here so a test can choose a period without it deleting anything.</b> The instrumented
+     * suite runs against the real on-device database, and on somebody's own phone that holds
+     * their history. So the Settings test checks the screen asks for the right period, and
+     * {@code PruningOldLocationHistoryTest} checks what the real one deletes, against an
+     * in-memory database.
+     */
+    private static Function<Context, HistoryPruner> historyPrunerFactory =
+            LocationHistoryRetention::of;
+
+    public static HistoryPruner historyPruner(final Context context) {
+        return historyPrunerFactory.apply(context);
+    }
+
+    @VisibleForTesting
+    public static void replaceHistoryPruner(final HistoryPruner replacement) {
+        historyPrunerFactory = context -> replacement;
     }
 
     /**
@@ -228,6 +272,15 @@ public final class AppDependencies {
         return bundleBuilder;
     }
 
+    public static LocalDataEraser dataEraser(final Context context) {
+        return dataEraserFactory.apply(context);
+    }
+
+    @VisibleForTesting
+    public static void replaceDataEraser(final LocalDataEraser replacement) {
+        dataEraserFactory = context -> replacement;
+    }
+
     public static HistoryArchiveImporter historyImporter(final Context context) {
         return historyImporterFactory.apply(context);
     }
@@ -293,17 +346,19 @@ public final class AppDependencies {
     @VisibleForTesting
     public static void reset() {
         authService = new PythonAppleAuthService();
-        anisetteFactory = LocalAnisette::new;
+        anisetteFactory = AnisetteForSession::create;
         serverTesterFactory = AnisetteServerTesterService::new;
         hardwareDescriber = new ChaquopyHardwareDescriber();
         accessoryMacResolver = new ChaquopyAccessoryMacResolver();
         accessorySoundTrigger = null;
         logRedactor = new ChaquopyLogRedactor();
         bundleBuilder = new ChaquopyBundleBuilder();
+        dataEraserFactory = ThisPhonesTagData::of;
         historyImporterFactory = context -> new HistoryImporter(
                 OpenTagViewerDatabase.getInstance(context.getApplicationContext()));
         icloudFactory = AppDependencies::openRealICloud;
         geocoderFactory = (context, locale) ->
                 AddressLookup.through(new Geocoder(context, locale));
+        historyPrunerFactory = LocationHistoryRetention::of;
     }
 }

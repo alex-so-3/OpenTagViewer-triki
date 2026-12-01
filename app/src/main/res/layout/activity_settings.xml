@@ -6,10 +6,11 @@
     <data>
         <import type="android.view.View" />
         <variable name="handleClickBack" type="Runnable" />
-        <variable name="onClickFetchFromAccount" type="Runnable" />
-        <variable name="onClickUnlinkAccount" type="Runnable" />
+        <variable name="onClickICloudLink" type="Runnable" />
         <variable name="onClickExtraSources" type="Runnable" />
-        <variable name="fetchFromAccountSubtitle" type="String" />
+        <variable name="iCloudLinkSubtitle" type="String" />
+        <variable name="onClickAppUpdates" type="Runnable" />
+        <variable name="appUpdatesSubtitle" type="String" />
         <variable name="onClickTheme" type="Runnable" />
         <variable name="currentTheme" type="String" />
         <variable name="onClickLanguage" type="Runnable" />
@@ -21,9 +22,12 @@
         <variable name="isDebugDataEnabled" type="boolean" />
         <variable name="isShowAppleDevicesEnabled" type="boolean" />
         <variable name="isScanInBackgroundEnabled" type="boolean" />
+        <variable name="onClickHistoryRetention" type="Runnable" />
+        <variable name="historyRetentionSubtitle" type="String" />
         <variable name="onClickAppleDevicesHelpLink" type="Runnable" />
         <variable name="isSystemColorsSupported" type="boolean" />
         <variable name="isSystemColorsEnabled" type="boolean" />
+        <variable name="onClickEraseAllData" type="Runnable" />
     </data>
 
     <LinearLayout
@@ -78,59 +82,54 @@
             android:orientation="vertical"
             android:paddingBottom="20dp">
 
+        <!--
+            The account card, then one row per account source. The 8dp side padding is the
+            card's alone: it used to be on this whole section, so the rows under the card sat
+            8dp to the right of every row below the divider.
+        -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingLeft="8dp"
-            android:paddingTop="20dp"
-            android:paddingRight="8dp">
+            android:paddingTop="20dp">
 
             <include
                 android:id="@+id/login_info_container"
-                layout="@layout/login_information_settings" />
+                layout="@layout/login_information_settings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="8dp" />
 
             <!--
-                The third door to the same screen, and the one people go looking for.
-
-                The empty state's button vanishes once anything is imported, and the device
-                list's overflow menu is only obvious to somebody who already knows it is there -
-                so "how do I get my tags again" is a Settings question, and this is where they
-                come to ask it. Placed under the account card because that is what it acts on.
+                Apple iCloud link: "how do I get my tags again" is a Settings question, and this
+                is where people come to ask it. Not linked yet, it starts the link; linked, it
+                opens ICloudLinkActivity for fetching again and unlinking.
             -->
             <include
-                android:id="@+id/settings_fetch_from_account"
+                android:id="@+id/settings_icloud_link"
                 layout="@layout/settings_item_clickable"
                 app:icon="@{@drawable/devices_24px}"
-                app:onClick="@{onClickFetchFromAccount}"
-                app:sectionSubtitle="@{fetchFromAccountSubtitle}"
-                app:title="@{@string/icloud_fetch_my_tags}" />
+                app:onClick="@{onClickICloudLink}"
+                app:sectionSubtitle="@{iCloudLinkSubtitle}"
+                app:title="@{@string/icloud_link_title}" />
 
-            <!--
-                Only shown once there is something to unlink.
-
-                Gone by default rather than shown-and-disabled: this row does not apply at all
-                until the account has been linked, and a permanently greyed row in Settings
-                reads as a broken feature. Its visibility is set from SettingsActivity when the
-                membership lookup answers - see sayWhetherTheAccountIsLinked.
-            -->
-            <include
-                android:id="@+id/settings_unlink_account"
-                layout="@layout/settings_item_clickable"
-                android:visibility="gone"
-                app:icon="@{@drawable/link_off_24px}"
-                app:onClick="@{onClickUnlinkAccount}"
-                app:sectionSubtitle="@{@string/icloud_unlink_subtitle}"
-                app:title="@{@string/icloud_unlink_title}" />
-
-            <!-- Google Find Hub trackers, beside the Apple account -->
+            <!-- Google Find Hub, beside the Apple account: the extra location sources page -->
             <include
                 android:id="@+id/settings_extra_sources"
                 layout="@layout/settings_item_clickable"
                 app:icon="@{@drawable/host_24px}"
                 app:onClick="@{onClickExtraSources}"
-                app:sectionSubtitle="@{@string/extra_sources_subtitle}"
-                app:title="@{@string/extra_sources}" />
+                app:sectionSubtitle="@{@string/settings_google_find_hub_subtitle}"
+                app:title="@{@string/settings_google_find_hub}" />
+
+            <com.google.android.material.divider.MaterialDivider
+                android:id="@+id/settings_accounts_divider"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" />
 
         </LinearLayout>
 
@@ -139,7 +138,16 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingTop="20dp">
+            android:paddingTop="12dp">
+
+            <!--
+                Section headings: Appearance, Tags, App. Settings had grown to a dozen rows told
+                apart only by spacing. Lined up with the rows' titles, Material-style.
+            -->
+            <TextView
+                android:id="@+id/settings_section_appearance"
+                style="@style/SettingsSectionHeading"
+                android:text="@string/settings_section_appearance" />
 
             <include
                 android:id="@+id/setting_app_theme"
@@ -218,21 +226,6 @@
                 app:onClick="@{onClickLanguage}"
                 />
 
-            <!--
-                Titled for what it now controls rather than for the server it used to be:
-                signing in normally involves no server at all. The subtitle carries whichever
-                is in use, so the common case reads "On this device" instead of a URL that no
-                longer means anything.
-            -->
-            <include
-                android:id="@+id/setting_app_anisette_server"
-                layout="@layout/settings_item_clickable"
-                app:icon="@{@drawable/host_24px}"
-                app:sectionSubtitle="@{currentAnisetteServerUrl}"
-                app:title="@{@string/anisette_provider}"
-                app:onClick="@{onClickAnisetteServerUrl}"
-                />
-
             <include
                 android:id="@+id/setting_app_map_provider"
                 layout="@layout/settings_item_clickable"
@@ -247,6 +240,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:layout_marginBottom="10dp" />
+
+            <TextView
+                android:id="@+id/settings_section_tags"
+                style="@style/SettingsSectionHeading"
+                android:text="@string/settings_section_tags" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -429,11 +427,52 @@
                     tools:text="Default alarm sound" />
             </LinearLayout>
 
+            <!--
+                How long location history is kept. Forever unless somebody picks a period, so
+                nothing is deleted for anyone who never opens it. See HistoryRetentionRow.
+            -->
+            <include
+                android:id="@+id/settings_history_retention"
+                layout="@layout/settings_item_clickable"
+                app:icon="@{@drawable/history_24px}"
+                app:onClick="@{onClickHistoryRetention}"
+                app:sectionSubtitle="@{historyRetentionSubtitle}"
+                app:title="@{@string/history_retention_title}" />
+
             <com.google.android.material.divider.MaterialDivider
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:layout_marginBottom="10dp" />
+
+            <TextView
+                android:id="@+id/settings_section_app"
+                style="@style/SettingsSectionHeading"
+                android:text="@string/settings_section_app" />
+
+            <!-- The version, and the opt-in GitHub check for a newer one. See UpdateOffer. -->
+            <include
+                android:id="@+id/settings_app_updates"
+                layout="@layout/settings_item_clickable"
+                app:icon="@{@drawable/system_update_24px}"
+                app:onClick="@{onClickAppUpdates}"
+                app:sectionSubtitle="@{appUpdatesSubtitle}"
+                app:title="@{@string/updates_title}" />
+
+            <!--
+                Titled for what it now controls rather than for the server it used to be:
+                signing in normally involves no server at all. The subtitle carries whichever
+                is in use, so the common case reads "On this device" instead of a URL that no
+                longer means anything.
+            -->
+            <include
+                android:id="@+id/setting_app_anisette_server"
+                layout="@layout/settings_item_clickable"
+                app:icon="@{@drawable/host_24px}"
+                app:sectionSubtitle="@{currentAnisetteServerUrl}"
+                app:title="@{@string/anisette_provider}"
+                app:onClick="@{onClickAnisetteServerUrl}"
+                />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -462,6 +501,19 @@
                     android:text="@string/enable_debug_data"
                     android:textSize="16sp" />
             </LinearLayout>
+
+            <!--
+                Last on the page, as the one thing here that cannot be undone. Not inside the
+                account block beside Logout, because that block is only drawn while a session can
+                be read, and erasing has to stay reachable when it cannot.
+            -->
+            <include
+                android:id="@+id/settings_erase_all_data"
+                layout="@layout/settings_item_clickable"
+                app:icon="@{@drawable/delete_24px}"
+                app:onClick="@{onClickEraseAllData}"
+                app:sectionSubtitle="@{@string/erase_all_data_subtitle}"
+                app:title="@{@string/erase_all_data_title}" />
 
         </LinearLayout>
 

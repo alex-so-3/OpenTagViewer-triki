@@ -96,8 +96,8 @@ android {
         applicationId = "dev.wander.android.opentagviewer"
         minSdk = 24
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.1.2-fork.1"
+        versionCode = 7
+        versionName = "1.2.0-fork.1"
 
         // Null unless a build type sets it - see the debug block. A release is built from a tag
         // and its versionName is exactly right, so there is nothing a commit would add; the
@@ -232,7 +232,22 @@ android {
         release {
             // Keeps the launcher name as-is for real installs.
             manifestPlaceholders["appLabel"] = "@string/app_name"
-            signingConfig = signingConfigs.getByName("release")
+
+            // **Unsigned unless a keystore is actually there.** The release workflow builds with
+            // no key on the machine at all and signs the APK in a separate job, so that nothing
+            // the build runs (plugins, Maven artifacts, pip) ever shares a disk with the release
+            // key - see build-release.yml. AGP names the result app-release-unsigned.apk, which
+            // is hard to mistake for something to ship. A maintainer with the keystore locally
+            // still gets a signed build exactly as before.
+            val releaseSigning = signingConfigs.getByName("release")
+            if (releaseSigning.storeFile?.exists() == true) {
+                signingConfig = releaseSigning
+            } else {
+                logger.info(
+                    "No release keystore at ${releaseSigning.storeFile?.path}; release builds " +
+                        "will be unsigned."
+                )
+            }
             isDebuggable = false
             isMinifyEnabled = false
             proguardFiles(
@@ -447,7 +462,7 @@ chaquopy {
             // wheel for desktop platforms and a pure-Python `py3-none-any` one as well.
             // There is no Android wheel, so pip falls back to the pure-Python build - which
             // is correct but markedly slower. The messages here are small enough not to care.
-            install("git+https://github.com/parawanderer/FindMy.py@00fd962a0e8ec9f5601fe0b9db3f16ccea252a3c")
+            install("git+https://github.com/parawanderer/FindMy.py@37d5ca0b4ab0143e53ca158d61cf6d5e18bd6ba8")
 
             install("NSKeyedUnArchiver==1.5")
 

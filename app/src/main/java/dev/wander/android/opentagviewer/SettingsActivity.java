@@ -9,6 +9,9 @@ import static android.view.View.VISIBLE;
 import static android.view.View.inflate;
 import static dev.wander.android.opentagviewer.util.android.TextChangedWatcherFactory.justWatchOnChanged;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
@@ -23,6 +26,7 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -50,6 +54,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.io.File;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -65,7 +70,9 @@ import dev.wander.android.opentagviewer.anisette.AdiLibraryImporter;
 import dev.wander.android.opentagviewer.anisette.AdiLibraryManifest;
 import dev.wander.android.opentagviewer.anisette.AnisetteSource;
 import dev.wander.android.opentagviewer.anisette.AnisetteStatus;
+import dev.wander.android.opentagviewer.anisette.EmulatedMacAnisette;
 import dev.wander.android.opentagviewer.anisette.LocalAnisette;
+import dev.wander.android.opentagviewer.anisette.MacCoreAdiFetcher;
 import dev.wander.android.opentagviewer.databinding.ActivitySettingsBinding;
 import dev.wander.android.opentagviewer.db.datastore.UserAuthDataStore;
 import dev.wander.android.opentagviewer.db.datastore.UserCacheDataStore;
@@ -84,15 +91,19 @@ import dev.wander.android.opentagviewer.service.web.GithubRawUtilityFilesService
 import dev.wander.android.opentagviewer.service.web.sidestore.AnisetteServerSuggestion;
 import dev.wander.android.opentagviewer.ui.compat.WindowPaddingUtil;
 import dev.wander.android.opentagviewer.ui.settings.AmapApiKeyDialog;
+import dev.wander.android.opentagviewer.ui.settings.HistoryRetentionRow;
 import dev.wander.android.opentagviewer.ui.settings.SharedMainSettingsManager;
 import dev.wander.android.opentagviewer.ui.extensions.AppAutoCompleteTextView;
+import dev.wander.android.opentagviewer.update.UpdateSettingsRow;
 import dev.wander.android.opentagviewer.util.android.AppCryptographyUtil;
 import dev.wander.android.opentagviewer.util.android.LocaleConfigUtil;
 import dev.wander.android.opentagviewer.util.android.PropertiesUtil;
 import dev.wander.android.opentagviewer.util.android.SigningInfoUtil;
 import dev.wander.android.opentagviewer.util.android.WebLink;
+import dev.wander.android.opentagviewer.util.rx.RxFlows;
 import dev.wander.android.opentagviewer.util.validate.AnisetteUrlValidatorUtil;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
@@ -189,9 +200,6 @@ public class SettingsActivity extends AppCompatActivity {
     /** Reading whether the account is linked, so leaving does not land on dead views. */
     private Disposable membershipLookup;
 
-    /** Forgetting the membership. Held for the same reason - it reports back on the main thread. */
-    private Disposable unlinking;
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -227,12 +235,15 @@ public class SettingsActivity extends AppCompatActivity {
         // does that for the whole screen, as it does for every other one, so a second call would
         // reserve the bar's height twice.
         this.binding.setHandleClickBack(this::handleEndActivity);
-        this.binding.setOnClickFetchFromAccount(this::onClickFetchFromAccount);
-        this.binding.setOnClickUnlinkAccount(this::onClickUnlinkAccount);
+        this.binding.setOnClickICloudLink(this::onClickICloudLink);
         this.binding.setOnClickExtraSources(() ->
                 startActivity(new Intent(this, ExtraSourcesSettingsActivity.class)));
 
         this.sayWhetherTheAccountIsLinked();
+
+        this.appUpdatesRow = new UpdateSettingsRow(this, this.binding::setAppUpdatesSubtitle);
+        this.binding.setOnClickAppUpdates(this.appUpdatesRow::onClick);
+        this.appUpdatesRow.refresh();
 
         this.binding.setOnClickTheme(this::onClickEditTheme);
         this.binding.setCurrentTheme(this.getCurrentThemeUiString());
@@ -246,6 +257,7 @@ public class SettingsActivity extends AppCompatActivity {
         this.binding.setIsShowAppleDevicesEnabled(this.currentSettings.shouldShowAppleDevices());
         this.binding.setIsScanInBackgroundEnabled(this.currentSettings.shouldScanInBackground());
         this.binding.setOnClickAppleDevicesHelpLink(this::onClickAppleDevicesHelpLink);
+        this.binding.setOnClickEraseAllData(this::onClickEraseAllData);
         this.binding.setIsSystemColorsSupported(DynamicColors.isDynamicColorAvailable());
         this.binding.setIsSystemColorsEnabled(
                 this.currentSettings.getUseSystemColors() == Boolean.TRUE);
@@ -267,6 +279,11 @@ public class SettingsActivity extends AppCompatActivity {
         systemColors.setOnCheckedChangeListener(this::onUseSystemColorsChange);
 
         this.setupLeftBehindSettings();
+
+        this.historyRetentionRow = new HistoryRetentionRow(this, this.currentSettings,
+                this.settingsRepository, this.binding::setHistoryRetentionSubtitle);
+        this.binding.setOnClickHistoryRetention(this.historyRetentionRow::onClick);
+        this.historyRetentionRow.refresh();
 
         this.setupUserInfo();
 
@@ -471,38 +488,40 @@ public class SettingsActivity extends AppCompatActivity {
                 : this.getString(R.string.light_theme);
     }
 
+    /** What the membership lookup last said. Decides where the Apple iCloud link row goes. */
+    private boolean accountIsLinked = false;
+
+    /** Settings -> App updates. */
+    private UpdateSettingsRow appUpdatesRow;
+
+    /** Settings -> Keep location history. */
+    private HistoryRetentionRow historyRetentionRow;
+
     /**
-     * Say whether this app has already joined the account's keychain, and offer to undo it.
+     * Say whether this app has already joined the account's keychain.
      *
-     * <p><b>The row read the same either way</b>, which is the wrong answer twice over: somebody
-     * who has linked cannot tell that they have, and somebody who has not is told their tags will
-     * "update" when nothing has ever been read. Being a member is the thing that makes a later
-     * read cost one tap and no device passcode, so it is worth saying out loud.
+     * <p><b>The row read the same either way</b>, which was the wrong answer twice over:
+     * somebody who has linked could not tell that they had, and somebody who had not was told
+     * their tags would "update" when nothing had ever been read.
      *
      * <p>Set to the unlinked wording first and corrected when the store answers, rather than left
-     * blank until then. Reading it is a decryption on a background thread, and a row that appears
-     * with no subtitle and grows one a moment later is worse than one that starts by describing
-     * the more common case.
-     *
-     * <p>The unlink row follows the same answer. Hidden rather than disabled while unlinked -
-     * there is nothing to undo yet, and a permanently greyed row in Settings reads as something
-     * broken rather than something not applicable.
+     * blank: reading it is a decryption on a background thread, and a row that grows a subtitle a
+     * moment later is worse than one that starts by describing the more common case. Reading
+     * again and unlinking are on {@link ICloudLinkActivity}.
      */
     private void sayWhetherTheAccountIsLinked() {
-        this.binding.setFetchFromAccountSubtitle(
-                this.getString(R.string.icloud_fetch_from_settings_subtitle));
-        this.showTheUnlinkRow(false);
+        this.accountIsLinked = false;
+        this.binding.setICloudLinkSubtitle(this.getString(R.string.icloud_link_subtitle_unlinked));
 
         this.membershipLookup = this.memberships().get()
                 .firstOrError()
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(
                         held -> {
-                            this.binding.setFetchFromAccountSubtitle(this.getString(
-                                    held.isPresent()
-                                            ? R.string.icloud_fetch_from_settings_linked
-                                            : R.string.icloud_fetch_from_settings_subtitle));
-                            this.showTheUnlinkRow(held.isPresent());
+                            this.accountIsLinked = held.isPresent();
+                            this.binding.setICloudLinkSubtitle(this.getString(held.isPresent()
+                                    ? R.string.icloud_link_subtitle_linked
+                                    : R.string.icloud_link_subtitle_unlinked));
                         },
                         error -> Log.w(TAG, "Could not read whether the account is linked;"
                                 + " leaving the row describing the unlinked case", error));
@@ -514,79 +533,29 @@ public class SettingsActivity extends AppCompatActivity {
                 new AppCryptographyUtil());
     }
 
-    private void showTheUnlinkRow(final boolean visible) {
-        this.binding.settingsUnlinkAccount.getRoot()
-                .setVisibility(visible ? View.VISIBLE : View.GONE);
-    }
-
-    /**
-     * Unlink, once the user has been told what that does and - more importantly - what it does
-     * not.
-     *
-     * <p><b>Nothing here can leave the account's trust circle</b>, so the peer this app joined as
-     * goes on existing. All this does is forget the keys for it, which is what stops the
-     * background read. The entry the user can see in their Apple device list stays until they
-     * remove it there, and the dialog says so: somebody who unlinks expecting the device list to
-     * tidy itself up will otherwise go looking for a bug.
-     *
-     * <p>Confirmed rather than immediate because linking again is not free - it needs the Apple
-     * device passcode, which is not something people have to hand.
-     */
-    private void onClickUnlinkAccount() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.icloud_unlink_confirm_title)
-                .setMessage(R.string.icloud_unlink_confirm_message)
-                .setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss())
-                .setPositiveButton(R.string.icloud_unlink_confirm_button,
-                        (dialog, which) -> this.unlinkTheAccount())
-                .show();
-    }
-
-    private void unlinkTheAccount() {
-        this.unlinking = this.memberships().forget()
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(
-                        () -> {
-                            Log.i(TAG, "The keychain membership has been forgotten");
-                            this.binding.setFetchFromAccountSubtitle(this.getString(
-                                    R.string.icloud_fetch_from_settings_subtitle));
-                            this.showTheUnlinkRow(false);
-                            Toast.makeText(this, R.string.icloud_unlink_done,
-                                    Toast.LENGTH_LONG).show();
-                        },
-                        error -> {
-                            // **Left linked, and said so.** The row is not hidden on failure:
-                            // reporting an unlink that did not happen would leave the background
-                            // read still running against an account the user believes it has let
-                            // go of.
-                            Log.e(TAG, "Could not forget the keychain membership", error);
-                            Toast.makeText(this, R.string.icloud_unlink_failed,
-                                    Toast.LENGTH_LONG).show();
-                        });
-    }
-
     @Override
     protected void onDestroy() {
+        if (this.appUpdatesRow != null) {
+            this.appUpdatesRow.dispose();
+        }
         // The lookup hops back to the main thread to set a subtitle. If the screen has gone by
         // then that is a binding update on detached views, so it is stopped rather than left to
         // land wherever it lands.
         if (this.membershipLookup != null && !this.membershipLookup.isDisposed()) {
             this.membershipLookup.dispose();
         }
-        // **Disposed, but the write is not cancelled by it.** forget() is a DataStore update that
-        // has already been handed off; dropping the subscription only stops the toast and the
-        // binding update arriving at a screen that has gone. The membership is forgotten either
-        // way, which is the behaviour somebody who taps Unlink and immediately leaves expects.
-        if (this.unlinking != null && !this.unlinking.isDisposed()) {
-            this.unlinking.dispose();
-        }
         super.onDestroy();
     }
 
-    private void onClickFetchFromAccount() {
-        // Launched for a result rather than with startActivity: what comes back decides whether
-        // the map has to rebuild. See importedFromAccount.
-        this.fetchFromICloudLauncher.launch(new Intent(this, FetchFromICloudActivity.class));
+    /**
+     * Not linked yet: start linking, since there is nothing to manage. Linked: open the page for
+     * reading again and unlinking. Both for a result, because what comes back decides whether
+     * the map has to rebuild (see importedFromAccount); ICloudLinkActivity passes its own
+     * fetch's result back for exactly that.
+     */
+    private void onClickICloudLink() {
+        this.fetchFromICloudLauncher.launch(new Intent(this, this.accountIsLinked
+                ? ICloudLinkActivity.class : FetchFromICloudActivity.class));
     }
 
     private void onClickEditTheme() {
@@ -806,9 +775,17 @@ public class SettingsActivity extends AppCompatActivity {
             learnMore.setOnClickListener(v -> this.openConfiguredLink("anisetteWikiPage"));
         }
 
+        // Both buttons serve whichever file is missing: CoreADI for the emulated Mac, or the
+        // Apple Music APK for the Android libraries. See applyLocalAnisetteStatus.
         final View whereToGetApk = view.findViewById(R.id.anisetteWhereToGetApkButton);
         if (whereToGetApk != null) {
-            whereToGetApk.setOnClickListener(v -> this.openConfiguredLink("anisetteApkWikiPage"));
+            whereToGetApk.setOnClickListener(v -> {
+                if (this.lastLocalAnisetteStatus.needsCoreAdi()) {
+                    this.copyCoreAdiLink();
+                } else {
+                    this.openConfiguredLink("anisetteApkWikiPage");
+                }
+            });
         }
 
         final View chooseApk = view.findViewById(R.id.anisetteChooseApkButton);
@@ -819,7 +796,11 @@ public class SettingsActivity extends AppCompatActivity {
                 // Not the APK mime type: files downloaded from a browser or a file host
                 // routinely arrive as octet-stream or with no type at all, and filtering them
                 // out would hide the very file people were told to go and find.
-                this.pickAnisetteApkLauncher.launch(new String[] {"*/*"});
+                if (this.lastLocalAnisetteStatus.needsCoreAdi()) {
+                    this.pickCoreAdiLauncher.launch(new String[] {"*/*"});
+                } else {
+                    this.pickAnisetteApkLauncher.launch(new String[] {"*/*"});
+                }
             });
         }
 
@@ -831,6 +812,59 @@ public class SettingsActivity extends AppCompatActivity {
 
     /** The Anisette dialog currently on screen, so a file-picker result can update it. */
     private View anisetteDialogView;
+
+    /** What local Anisette said last, which decides which file the dialog's buttons ask for. */
+    private AnisetteStatus lastLocalAnisetteStatus = AnisetteStatus.pending();
+
+    /** Picks the iTunes 12.8.3 disk image, or CoreADI itself. See AppleLoginActivity's twin. */
+    private final ActivityResultLauncher<String[]> pickCoreAdiLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) {
+                    this.importCoreAdi(uri);
+                }
+            });
+
+    /** Store a CoreADI chosen by hand, checked against the download's own pins, then re-check. */
+    private void importCoreAdi(final Uri chosen) {
+        final View view = this.anisetteDialogView;
+        if (view != null) {
+            SharedMainSettingsManager.applyApkRejection(view, null);
+            SharedMainSettingsManager.applyLocalAnisetteStatus(
+                    view, AnisetteStatus.checking(), "", this.currentSettings.hasOwnAnisetteApk());
+        }
+
+        var async = Observable.fromCallable(() -> {
+                    try (InputStream in = this.getContentResolver().openInputStream(chosen)) {
+                        if (in == null) {
+                            return Optional.of("the file could not be opened");
+                        }
+                        MacCoreAdiFetcher.importFrom(in, EmulatedMacAnisette.libraryFile(this));
+                        return Optional.<String>empty();
+                    } catch (final MacCoreAdiFetcher.FetchException e) {
+                        Log.w(TAG, "the chosen file is not CoreADI", e);
+                        return Optional.of(String.valueOf(e.getMessage()));
+                    }
+                })
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(problem -> {
+                    if (view == null) {
+                        return;
+                    }
+                    problem.ifPresent(p -> SharedMainSettingsManager.applyApkRejection(view, p));
+                    this.loadLocalAnisetteStatus(view);
+                }, error -> Log.e(TAG, "failed to import the chosen CoreADI", error));
+    }
+
+    private void copyCoreAdiLink() {
+        final ClipboardManager clipboard =
+                (ClipboardManager) this.getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText("iTunes 12.8.3",
+                    MacCoreAdiFetcher.DMG_URL));
+            Toast.makeText(this, R.string.exported_tags_code_copied, Toast.LENGTH_SHORT).show();
+        }
+    }
 
     /**
      * Picks an Apple Music APK to take the ADI libraries from.
@@ -972,9 +1006,12 @@ public class SettingsActivity extends AppCompatActivity {
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(
-                        result -> SharedMainSettingsManager.applyLocalAnisetteStatus(
-                                view, result.first, result.second,
-                                this.currentSettings.hasOwnAnisetteApk()),
+                        result -> {
+                            this.lastLocalAnisetteStatus = result.first;
+                            SharedMainSettingsManager.applyLocalAnisetteStatus(
+                                    view, result.first, result.second,
+                                    this.currentSettings.hasOwnAnisetteApk());
+                        },
                         error -> Log.w(TAG, "could not determine the local Anisette status",
                                 error));
     }
@@ -1255,20 +1292,69 @@ public class SettingsActivity extends AppCompatActivity {
     private void onClickLogout(View view) {
         if (this.userAuthData == null) return;
 
+        // Logging out has only ever cleared the session, and still does by default: tags
+        // imported from a file are the only copy anybody has. Erasing them is offered rather
+        // than assumed, unticked.
+        final View alsoErase = this.getLayoutInflater().inflate(R.layout.dialog_also_erase, null);
+        final CheckBox eraseEverything = alsoErase.findViewById(R.id.dialog_also_erase);
+        eraseEverything.setText(R.string.logout_also_erase_data);
+
         var dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.logout)
                 .setMessage(R.string.are_you_sure_you_want_to_logout)
+                .setView(alsoErase)
                 .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.logout, (dialog1, which) -> this.performLogout())
+                .setPositiveButton(R.string.logout, (dialog1, which) ->
+                        this.performLogout(eraseEverything.isChecked()))
+                .show();
+    }
+
+    /**
+     * Settings -> Erase all data. The same as logging out with the box ticked, offered on its
+     * own because somebody looking to wipe the app looks for that, not inside Logout.
+     */
+    private void onClickEraseAllData() {
+        new MaterialAlertDialogBuilder(this, com.google.android.material.R.style.ThemeOverlay_Material3_MaterialAlertDialog_Centered)
+                .setTitle(R.string.erase_all_data_confirm_title)
+                .setIcon(R.drawable.delete_24px)
+                .setMessage(R.string.erase_all_data_confirm_message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.erase_all_data_confirm_button,
+                        (dialog, which) -> this.performLogout(true))
                 .show();
     }
 
     private void performLogout() {
+        this.performLogout(false);
+    }
+
+    /**
+     * Sign out, and first erase the tags, keys and history when asked to.
+     *
+     * <p><b>If the erase fails, the user stays signed in and is told.</b> Signing out anyway
+     * would leave them believing their data was gone when it was not, and back at a sign-in
+     * screen with no way to tell. The message does not claim nothing was erased: the iCloud link
+     * goes first, on purpose (see {@code ThisPhonesTagData}), so it may already be gone.
+     */
+    private void performLogout(final boolean alsoErasingEverything) {
         // Let go of the Apple session too, closing its HTTP session and sockets rather
         // than leaving them to a finaliser that cannot do it. See issue #133.
         PythonAppleService.forget();
 
-        var async = this.authRepository.clearUser()
+        final Completable erasing = alsoErasingEverything
+                ? AppDependencies.dataEraser(this).eraseEverything()
+                : Completable.complete();
+
+        final Completable erasedOrToldWhyNot = erasing
+                .observeOn(AndroidSchedulers.mainThread())
+                .doOnError(error -> {
+                    Log.e(TAG, "Failed to erase this phone's data, so not signing out", error);
+                    Toast.makeText(this, R.string.error_erasing_data, Toast.LENGTH_LONG).show();
+                });
+
+        // RxFlows.onlyAfter and not andThen: clearUser() starts writing when it is called, so
+        // passed to andThen directly it signed the user out even when the erase above failed.
+        var async = RxFlows.onlyAfter(erasedOrToldWhyNot, this.authRepository::clearUser)
                 .subscribe(() -> {
                     // logout by sending back to login page
                     Intent data = new Intent();

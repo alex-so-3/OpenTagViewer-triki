@@ -30,7 +30,9 @@ env:
 
 jobs:
   test-release-version:
-    runs-on: macos-14
+    # 15: GitHub stopped offering 14 in November 2026. It runs the exporter's whole suite, Tk
+    # included, so it stays on macOS; the two macOS-14-only decryptor tests skip here now.
+    runs-on: macos-15
 
     # Only run this for exporter release tags. `macos-exporter-v` is the old spelling, still
     # accepted by scripts/release_version.py so that existing tags and existing habits keep
@@ -51,7 +53,7 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     # Nothing in this pipeline rewrites VERSION in python/exporter/version.py: the tag names the
     # artifact, and the app keeps whatever was committed. So a tag that disagrees with the
@@ -73,12 +75,12 @@ jobs:
 
     # Do everything strictly for the python version used in the release build...
     - name: Set up Python ${{ env.PYINSTALLER_PYTHON_VER }}
-      uses: actions/setup-python@v7
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: ${{ env.PYINSTALLER_PYTHON_VER }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v5
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
     # --frozen: exactly what uv.lock records, or fail. FindMy.py is pinned there by commit,
     # because it is a branch rather than a release - so a release build cannot silently pick up
@@ -104,8 +106,8 @@ jobs:
     environment: 'MacOS Exporter App CI'
 
     # The repository default is read-only, which is what turned a missing token into a 403 at
-    # the very last step. Granting it here means the upload still works if the PAT is ever
-    # unset or expires - the action treats an empty token as unset and falls back to this one.
+    # the very last step. This grant is what lets the upload below use the run's own token, so
+    # the release needs no stored token that could expire or leak.
     permissions:
       contents: write
 
@@ -128,7 +130,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-14         # Apple Silicon
+          # Apple Silicon. 15 because GitHub no longer offers 14. Building on a newer macOS than
+          # users run is safe here for the same reasons the Intel job below is:
+          # MACOSX_DEPLOYMENT_TARGET, Homebrew's OpenSSL unlinked, and check_macos_min_version.py
+          # refusing any binary that would not start on 14.
+          - runner: macos-15
             os: macos
             arch: arm64
           - runner: macos-15-intel   # macos-13 no longer exists; this is the current x64 label
@@ -180,15 +186,15 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Set up Python ${{ env.PYINSTALLER_PYTHON_VER }} (${{ matrix.arch }})
-      uses: actions/setup-python@v7
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: ${{ env.PYINSTALLER_PYTHON_VER }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v5
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
     # tkinter is not part of a stock Python on macOS or Linux, and the wizard is a tkinter app -
     # without this the build succeeds and the binary dies at import on a user's machine. Windows
@@ -202,8 +208,8 @@ jobs:
     # the binary demanded macOS 15. A uv-managed CPython carries tkinter, targets 11.0, and ships
     # no OpenSSL dylib at all, which removes the offending file rather than arguing with it.
     #
-    # The arm64 job only passed because its runner is macos-14 and 14.0 is the threshold; it would
-    # have failed the same way the moment GitHub moved that label to 15.
+    # The arm64 job only passed because its runner was macos-14 and 14.0 is the threshold; it would
+    # have failed the same way on 15, which is where it runs now.
 
     - name: Install tkinter (Linux)
       if: matrix.os == 'linux'
@@ -222,7 +228,7 @@ jobs:
     # already fails harmlessly for `libssl.so.1.1.0` and `libssl.32.dylib` in every build that has
     # ever succeeded - so not finding one more name is the normal case, not a new risk.
     #
-    # The arm64 job was never green for a good reason either: its runner is macos-14, so the copy
+    # The arm64 job was never green for a good reason either: its runner was macos-14, so the copy
     # it collected happened to be built for 14 and slipped under the threshold.
     - name: Keep Homebrew's OpenSSL out of the bundle (macOS)
       if: matrix.os == 'macos'
@@ -254,6 +260,7 @@ jobs:
           --osx-bundle-identifier "dev.wander.opentagviewer" \
           --icon=OpenTagViewer.icns \
           --collect-all unicorn \
+          --collect-submodules machoadi \
           --collect-data findmy \
           --collect-data anisette \
           --noconfirm \
@@ -273,6 +280,7 @@ jobs:
           --name "OpenTagViewer" `
           --icon=OpenTagViewer.ico `
           --collect-all unicorn `
+          --collect-submodules machoadi `
           --collect-data findmy `
           --collect-data anisette `
           --noconfirm `
@@ -309,6 +317,7 @@ jobs:
         uv run --frozen pyinstaller \
           --name "OpenTagViewer" \
           --collect-all unicorn \
+          --collect-submodules machoadi \
           --collect-data findmy \
           --collect-data anisette \
           --noconfirm \
@@ -387,23 +396,20 @@ jobs:
         echo "UPLOAD_PATH=${{ github.workspace }}/output/$ASSET" >> $GITHUB_ENV
 
     - name: Upload PyInstaller Artifact
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ${{ env.UPLOAD_ASSET }}
         path: ${{ env.UPLOAD_PATH }}
 
-    # The token goes in `with:`, not `env:`. This action's `token` input defaults to
-    # ${{ github.token }}, and its own docs say "a non-empty explicit token overrides
-    # GITHUB_TOKEN" - so the default is always non-empty and the env var was ignored
-    # entirely. It authenticated as the built-in token, whose contents permission is read-only
-    # here, and failed with 403 "Resource not accessible by integration" after both binaries
-    # had already been built. The v1.0.5 release published with no assets attached.
+    # Authenticates as the run's own token, the action's default, with the `contents: write`
+    # granted on this job. Without that grant it fails with 403 "Resource not accessible by
+    # integration" after every binary has been built: the v1.0.5 release published with no
+    # assets attached that way. Do not add a stored token here; the grant is enough.
     - name: Upload Release Asset to GitHub Release
-      uses: softprops/action-gh-release@v2
+      uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
       with:
         files: ${{ env.UPLOAD_PATH }}
         # Explicit because a manual run is not on a tag: github.ref is the branch, and without
         # this the action would create a release named after it.
         tag_name: ${{ needs.test-release-version.outputs.tag }}
         name: OpenTagViewer AirTag Exporter ${{ env.APP_VERSION }}
-        token: ${{ secrets.MACOS_EXPORTER_APP_GITHUB_TOKEN }}

@@ -49,6 +49,7 @@ import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.model.LatLng;
 
 import dev.wander.android.opentagviewer.ui.importing.ExternalDeviceImporter;
+import dev.wander.android.opentagviewer.ui.importing.ImportChooser;
 import dev.wander.android.opentagviewer.ui.compat.WindowPaddingUtil;
 import dev.wander.android.opentagviewer.ui.importing.BundlePasscodeDialog;
 import dev.wander.android.opentagviewer.ui.importing.ImportOutcome;
@@ -56,6 +57,7 @@ import dev.wander.android.opentagviewer.ui.importing.ImportedButNotLocatedDialog
 import dev.wander.android.opentagviewer.ui.login.TwoFactorAgainOverlay;
 import dev.wander.android.opentagviewer.ui.settings.AnisetteUpgradeDialog;
 import dev.wander.android.opentagviewer.ui.settings.ICloudSetupOfferDialog;
+import dev.wander.android.opentagviewer.ui.maps.CardSlots;
 import dev.wander.android.opentagviewer.ui.maps.IMapProvider;
 import dev.wander.android.opentagviewer.ui.maps.MapContainer;
 import dev.wander.android.opentagviewer.ui.maps.MapProviderFactory;
@@ -63,6 +65,7 @@ import dev.wander.android.opentagviewer.ui.maps.GoogleMapProvider;
 import dev.wander.android.opentagviewer.ui.maps.MapMarker;
 import dev.wander.android.opentagviewer.ui.maps.MapPolyline;
 import dev.wander.android.opentagviewer.ui.maps.MarkerPalette;
+import dev.wander.android.opentagviewer.ui.maps.NearbyBatteryIcon;
 import com.google.android.libraries.places.api.Places;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -126,6 +129,8 @@ import dev.wander.android.opentagviewer.util.android.FusedPhoneLocation;
 import dev.wander.android.opentagviewer.util.LogCollectorUtil;
 import dev.wander.android.opentagviewer.util.MapUtils;
 import dev.wander.android.opentagviewer.util.TagOrder;
+import dev.wander.android.opentagviewer.onboarding.OnboardingRecord;
+import dev.wander.android.opentagviewer.update.UpdateOffer;
 import dev.wander.android.opentagviewer.util.TagVisibility;
 import dev.wander.android.opentagviewer.python.icloud.AccountRefresher;
 import dev.wander.android.opentagviewer.util.android.AddressLookup;
@@ -168,6 +173,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     private static final int LOCATION_PERMISSION_REQUEST_CODE = 1;
     private static final int RING_PERMISSION_REQUEST_CODE = 2;
     private static final int NEARBY_PERMISSION_REQUEST_CODE = 3;
+
+    /** Start the iCloud flow once the account is restored. Sent by Setup's last step. */
+    public static final String EXTRA_CONNECT_ICLOUD = "connectICloud";
 
     private static final int GOOGLE_LOGO_PADDING_BOTTOM_PX = 40;
 
@@ -253,6 +261,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
     /** Whether the running ping started a sound that has a stop command (DULT). */
     private boolean continuousPingLeftStoppableSound;
+
+    /** Set when Settings signed out, so leaving does not save the map position again. */
+    private boolean leavingForSignIn;
 
     /**
      * Stops still in flight, by beaconId. A new ping for the same tag cancels its pending stop,
@@ -385,6 +396,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     private final Handler refreshSchedulerHandler = new Handler();
     private Runnable nextLocationRefreshTask = null;
 
+    /** The opt-in daily check for a newer release, and its bar. */
+    private UpdateOffer updateOffer;
+
     /**
      * How long a fetch may run before we tell the user it is still working.
      * <br>
@@ -394,13 +408,22 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     private static final long SHOW_LONG_FETCH_BANNER_AFTER_MS = 6000L;
 
     private final Handler longFetchBannerHandler = new Handler(Looper.getMainLooper());
-    private final Runnable showLongFetchBanner = () -> this.setLongFetchBannerVisible(true);
+    private final Runnable showLongFetchBanner = () -> {
+        this.bannerState.becameDue();
+        this.updateLongFetchBanner();
+    };
 
     /** All three are only ever touched on the main looper, so they need no synchronisation. */
     /** Banner bookkeeping. Touched only from the banner handler. See LongFetchBannerStateTest. */
     private final LongFetchBannerState bannerState = new LongFetchBannerState();
 
     private Optional<UserMapCameraPosition> lastCameraPositionOnLoad;
+
+    /** Whether the opening camera decision was already made - see applyOpeningCameraIfReady. */
+    private boolean openingCameraApplied;
+
+    /** The opening view came from the stored position, so marker auto-navigation must not stomp it. */
+    private boolean openingCameraRestored;
 
     private int windowWidth = 0;
 
@@ -533,6 +556,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
         this.binding = ActivityMapsBinding.inflate(getLayoutInflater());
         setContentView(this.binding.getRoot());
+        this.updateOffer = new UpdateOffer(this, this.binding.getRoot());
 
         this.userSettingsRepo = new UserSettingsRepository(
                 UserSettingsDataStore.getInstance(this.getApplicationContext()));
@@ -567,20 +591,18 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
         this.setupTagScrollArea();
 
+        // The map draws under the status bar, so the controls along the top take its real
+        // height rather than a fixed guess at it (#286).
+        WindowPaddingUtil.insertUITopMargin(this.findViewById(R.id.more_dropdown_top_right));
+        WindowPaddingUtil.insertUITopMargin(this.findViewById(R.id.long_fetch_banner));
+
         var async = this.getLastCameraPosition()
             .subscribe(pos -> {
                 Log.d(TAG, "Got previous camera position to reset us to: " + pos);
-
-                pos.ifPresent(userMapCameraPosition -> {
-                    if (this.mapProvider != null) {
-                        this.mapProvider.moveCamera(
-                                userMapCameraPosition.getLat(),
-                                userMapCameraPosition.getLon(),
-                                userMapCameraPosition.getZoom()
-                        );
-                    }
-                });
-
+                // The camera position arrives off a different async path than the
+                // provider - whichever lands second has to make the move, or a saved
+                // view is silently dropped whenever the datastore answers first.
+                this.applyOpeningCameraIfReady();
             }, error -> Log.e(TAG, "Failed to get last camera position!", error));
 
         this.handleAuthAndShowDevices();
@@ -634,6 +656,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         mapProvider.setMapStyle(this.getPreferredMapStyle());
 
         this.enableMyLocation(false);
+        this.applyOpeningCameraIfReady();
 
         // 地图准备好后，刷新一次当前显示的信标位置
         this.showLastDeviceLocations();
@@ -647,7 +670,10 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
         if (this.mapProvider != null) {
             IMapProvider.CameraPosition pos = this.mapProvider.getCameraPosition();
-            if (pos != null) {
+            // Not when leaving for the sign-in screen: that is a sign-out, possibly one that has
+            // just erased this position along with everything else, and writing it back here
+            // would undo that.
+            if (pos != null && !this.leavingForSignIn) {
                 var async = this.userDataRepository.storeLastCameraPosition(
                         UserMapCameraPosition.builder()
                                 .zoom(pos.getZoom())
@@ -686,6 +712,8 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         super.onResume();
 
         this.userSettings = this.userSettingsRepo.getUserSettings();
+        // Opt-in, and at most once a day; see UpdateOffer.
+        this.updateOffer.onResume();
         if (this.mapProvider != null) {
             this.mapProvider.setMapStyle(this.getPreferredMapStyle());
         }
@@ -760,7 +788,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         // activity, so a request fired from every onResume re-prompted the instant the user
         // denied, a loop with no way out on Android 10 and below.
         if (!BlePermissions.granted(this)) {
-            if (!this.nearbyBlePermissionRequested) {
+            // Not when onboarding already asked on this install: its "Later" was an answer,
+            // and the ring button still asks when somebody taps it.
+            if (!this.nearbyBlePermissionRequested && !new OnboardingRecord(this).done()) {
                 this.nearbyBlePermissionRequested = true;
                 Log.d(TAG, "Requesting BLE permission(s) to watch for nearby tags");
                 ActivityCompat.requestPermissions(
@@ -867,6 +897,10 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
      */
     private void onTagHeardNearby(final NearbyTagSighting sighting) {
         this.nearbySightings.record(sighting);
+        // A tag heard nearby has something to show, so it no longer counts as missing.
+        if (this.bannerState.isFetching()) {
+            this.updateLongFetchBanner();
+        }
 
         final FrameLayout card = this.dynamicCardsForTag.get(sighting.getBeaconId());
         if (card != null) {
@@ -902,13 +936,13 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     private void showNearbyStatusOn(
             final FrameLayout card, final NearbyTagSighting sighting, final long nowMs) {
         final TextView line = card.findViewById(R.id.device_last_update);
-        // Google trackers encrypt their battery flags, so their sightings carry none
-        line.setText(sighting.getBatteryLevel() == null
-                ? this.getString(R.string.nearby_now_with_signal,
-                        NearbyTagLabel.signalStrengthBars(sighting.getRssi()))
-                : this.getString(R.string.nearby_now_with_battery_and_signal,
-                        this.getString(NearbyTagLabel.shortBatteryLabel(sighting.getBatteryLevel())),
-                        NearbyTagLabel.signalStrengthBars(sighting.getRssi())));
+        line.setText(this.getString(R.string.nearby_now_with_signal,
+                NearbyTagLabel.signalStrengthBars(sighting.getRssi())));
+        // An icon rather than "· Battery medium": the row also carries the name's line, the
+        // signal dots and the pulse. Hidden for Google trackers, whose battery flags are
+        // encrypted, so their sightings carry none.
+        NearbyBatteryIcon.show(card.findViewById(R.id.device_nearby_battery),
+                sighting.getBatteryLevel());
 
         // Never negative: nowMs can be a hair behind seenAtMs when this runs right off the scan
         // callback, before the clock the caller reads has ticked past it.
@@ -925,6 +959,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (this.updateOffer != null) {
+            this.updateOffer.onDestroy();
+        }
 
         // Whichever provider this is, and this screen does not ask which: the callback is on
         // IMapProvider with a default no-op, so a provider that needs it overrides and one that
@@ -1090,11 +1127,22 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             final int itemId = menuItem.getItemId();
 
             if (itemId == R.id.do_import) {
-                this.handleImport();
-            } else if (itemId == R.id.add_openhaystack) {
-                this.openKeysFileLauncher.launch(new String[]{"*/*"});
-            } else if (itemId == R.id.add_google) {
-                this.externalImporter.importFromGoogle();
+                ImportChooser.show(this, new ImportChooser.Choices() {
+                    @Override
+                    public void exporterZip() {
+                        MapsActivity.this.handleImport();
+                    }
+
+                    @Override
+                    public void openHaystackKeys() {
+                        MapsActivity.this.openKeysFileLauncher.launch(new String[]{"*/*"});
+                    }
+
+                    @Override
+                    public void googleFindHub() {
+                        MapsActivity.this.externalImporter.importFromGoogle();
+                    }
+                });
             } else if (itemId == R.id.settings) {
                 this.showSettingsPage();
             } else if (itemId == R.id.information) {
@@ -1116,7 +1164,101 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         this.animateCameraToMyLocation();
     }
 
+    /**
+     * Where the map opens, decided once both async sides have arrived: the provider
+     * (onMapReady) and the persisted camera position (getLastCameraPosition). The
+     * decision is made exactly once - the second call, from whichever side landed
+     * last, is the one that moves the camera.
+     */
+    private void applyOpeningCameraIfReady() {
+        if (this.openingCameraApplied || this.mapProvider == null
+                || this.lastCameraPositionOnLoad == null) {
+            return;
+        }
+        this.openingCameraApplied = true;
+
+        final Optional<UserMapCameraPosition> saved = this.lastCameraPositionOnLoad;
+        if (saved.isPresent()) {
+            final UserMapCameraPosition pos = saved.get();
+            this.mapProvider.moveCamera(pos.getLat(), pos.getLon(), pos.getZoom());
+            this.openingCameraRestored = true;
+            // Then glide to where the phone is now, keeping the zoom the user left it at:
+            // the remembered view is where they were, not necessarily where they are. No
+            // permission or no fix leaves the restored view alone.
+            this.animateCameraToMyLocation(pos.getZoom());
+            return;
+        }
+
+        // Nothing was ever stored. The provider's own default zooms out until the
+        // planet tiles across the screen, so pick a deliberate opening view instead:
+        // the phone's position when permission allows, else a country-scale view for
+        // the app language, else a zoom that shows the world exactly once. Markers
+        // that exist already own the opening view through their own navigation.
+        if (!this.currentMarkers.isEmpty()) {
+            return;
+        }
+        if (ActivityCompat.checkSelfPermission(this, ACCESS_FINE_LOCATION) == PERMISSION_GRANTED
+                || ActivityCompat.checkSelfPermission(this, ACCESS_COARSE_LOCATION) == PERMISSION_GRANTED) {
+            this.fusedLocationClient.getLastLocation()
+                    .addOnSuccessListener(this, location -> {
+                        if (this.mapProvider == null) {
+                            return;
+                        }
+                        // Markers may have arrived while the fix was in flight - they own
+                        // the opening view, and a belated phone position must not stomp it.
+                        if (!this.currentMarkers.isEmpty()) {
+                            return;
+                        }
+                        if (location != null) {
+                            this.mapProvider.animateCamera(location.getLatitude(),
+                                    location.getLongitude(), this.initialZoom(), null);
+                        } else {
+                            this.applyLocaleOpeningView();
+                        }
+                    })
+                    .addOnFailureListener(this, e -> {
+                        // A failed fix is the same empty answer as a null one: fall back to
+                        // the locale view unless markers claimed the opening meanwhile.
+                        if (this.mapProvider != null && this.currentMarkers.isEmpty()) {
+                            this.applyLocaleOpeningView();
+                        }
+                    });
+            return;
+        }
+        this.applyLocaleOpeningView();
+    }
+
+    /**
+     * The opening view when neither a stored camera position nor a phone fix exists:
+     * a country-scale frame for the app language, or a world view tight enough that
+     * the planet appears once rather than tiled.
+     */
+    private void applyLocaleOpeningView() {
+        if (this.mapProvider == null) {
+            return;
+        }
+        // The activity's configured locale, not Locale.getDefault(): a per-app language set
+        // through locales_config never rewrites the default, and the tag is "de" with no
+        // country - so it is the language that decides, not the region.
+        final Locale appLocale = this.getResources().getConfiguration().getLocales().get(0);
+        if ("de".equals(appLocale.getLanguage())) {
+            this.mapProvider.moveCamera(50.96, 10.42, 5.5f);
+        } else {
+            this.mapProvider.moveCamera(30.0, 10.0, 2.5f);
+        }
+    }
+
     private void animateCameraToMyLocation() {
+        if (ActivityCompat.checkSelfPermission(this, ACCESS_FINE_LOCATION) == PERMISSION_GRANTED
+                || ActivityCompat.checkSelfPermission(this, ACCESS_COARSE_LOCATION) == PERMISSION_GRANTED) {
+            this.animateCameraToMyLocation(this.initialZoom());
+        } else {
+            Log.e(TAG, "Clicked on 'My Location' button while not having Location permissions. This shouldn't happen as this button should have been hidden in this case!");
+        }
+    }
+
+    /** Animates to the phone's last known fix at {@code zoom}; does nothing without permission or a fix. */
+    private void animateCameraToMyLocation(final float zoom) {
         if (ActivityCompat.checkSelfPermission(this, ACCESS_FINE_LOCATION) == PERMISSION_GRANTED
                 || ActivityCompat.checkSelfPermission(this, ACCESS_COARSE_LOCATION) == PERMISSION_GRANTED) {
 
@@ -1133,14 +1275,11 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                             this.mapProvider.animateCamera(
                                     location.getLatitude(),
                                     location.getLongitude(),
-                                    this.initialZoom(),
+                                    zoom,
                                     null
                             );
                         }
                     });
-
-        } else {
-            Log.e(TAG, "Clicked on 'My Location' button while not having Location permissions. This shouldn't happen as this button should have been hidden in this case!");
         }
     }
 
@@ -1398,7 +1537,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
         // Self-handling and asynchronous: it asks Apple whether this session actually wants a
         // code, and does nothing if it does not. Harmless to call alongside the dialog.
-        this.askForACodeIfTheSessionNeedsOne();
+        this.askForACodeAfterAFailedFetch();
 
         ImportedButNotLocatedDialog.show(
                 this, describe(error), this::showSettingsPage);
@@ -1901,11 +2040,20 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             .map(appleAccount -> {
                 this.appleService = PythonAppleService.setup(appleAccount);
 
+                // Setup's "Connect tags from iCloud" lands here: the iCloud flow needs the
+                // account this has just restored, which nothing before the map has. Once only,
+                // so a rebuilt map does not start it again.
+                if (this.getIntent().getBooleanExtra(EXTRA_CONNECT_ICLOUD, false)) {
+                    this.getIntent().removeExtra(EXTRA_CONNECT_ICLOUD);
+                    this.runOnUiThread(() -> this.actOnTheICloudOffer(true));
+                }
+
                 // **The other door.** getAccount now hands back an account that needs a second
                 // factor rather than discarding it (see main.py, and issue #43), so a restore
                 // can land here already unusable. Asked on the main thread because it puts a
                 // view up; harmless when the session is fine, which is almost always.
-                this.runOnUiThread(this::askForACodeIfTheSessionNeedsOne);
+                this.runOnUiThread(
+                        () -> this.askForACodeIfTheSessionNeedsOne(SessionCheck.AFTER_RESTORE));
 
                 return this.appleService;
             });
@@ -1986,7 +2134,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             // and completely wrong about one: once Apple moves the session to REQUIRE_2FA every
             // fetch fails its state check before a request leaves the phone, and no amount of
             // retrying fixes it. That was permanent and silent - stale pins, nothing on screen.
-            this.askForACodeIfTheSessionNeedsOne();
+            this.askForACodeAfterAFailedFetch();
             //Toast.makeText(this.getApplicationContext(), "Error while trying to fetch data for beacons", LENGTH_SHORT).show();
             // this error just happens every now and then. It's no big deal, we will retry automatically eventually...
         });
@@ -2003,13 +2151,17 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
      * <p>Accepting saves first and signs out only once the save has landed. The other order
      * looks the same right up until the write loses a race with the activity finishing, at
      * which point they sign in again and arrive back on the server they just left.
+     *
+     * <p>{@link RxFlows#onlyAfter} and not {@code andThen}, because {@code clearUser()} starts
+     * writing when it is called. Passed to {@code andThen} directly it signed the user out at
+     * once, and still did if the save then failed.
      */
     private void offerLocalAnisetteUpgradeIfDue() {
         this.runOnUiThread(() -> AnisetteUpgradeDialog.offerIfDue(this, this.userSettings,
             accepted -> {
                 var saved = this.userSettingsRepo.storeUserSettings(this.userSettings);
 
-                var async = (accepted ? saved.andThen(this.userAuthRepo.clearUser()) : saved)
+                var async = (accepted ? RxFlows.onlyAfter(saved, this.userAuthRepo::clearUser) : saved)
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
                         .subscribe(() -> {
@@ -2053,7 +2205,22 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
      * <p>Does nothing if the overlay is already up, so a periodic refresh ticking behind it
      * cannot ask Apple for a second code while somebody is typing the first.
      */
-    private void askForACodeIfTheSessionNeedsOne() {
+    /** Why the session is being checked, for the log line that says it is healthy. */
+    private enum SessionCheck {
+        /**
+         * Every restore checks, because a restore can land on a session that already wants a
+         * code. Nothing failed; the log must not suggest a fetch did.
+         */
+        AFTER_RESTORE,
+        /** A fetch was refused, so whether the session is the reason is worth knowing. */
+        AFTER_FAILED_FETCH
+    }
+
+    private void askForACodeAfterAFailedFetch() {
+        this.askForACodeIfTheSessionNeedsOne(SessionCheck.AFTER_FAILED_FETCH);
+    }
+
+    private void askForACodeIfTheSessionNeedsOne(final SessionCheck why) {
         // **Once, however many accessories failed.** Every tag in the batch fails for the same
         // reason when a session goes stale, and each failure calls this - so without the latch a
         // six-tag account would ask Apple for six codes, or sign out six times over. The check
@@ -2083,8 +2250,16 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                         // flagging), and no re-login fixes that. Without the line, this
                         // outcome and a check suppressed by the latch above produce the same
                         // empty log.
-                        Log.i(TAG, "The session answers as healthy after a failed fetch, so the"
-                                + " refusal is specific to fetching rather than a dead session");
+                        //
+                        // Said per reason: after a restore nothing failed, and the fetch wording
+                        // made every launch's log read as a fetch problem.
+                        if (why == SessionCheck.AFTER_RESTORE) {
+                            Log.i(TAG, "The restored session answers as healthy; no code needed");
+                        } else {
+                            Log.i(TAG, "The session answers as healthy after a failed fetch, so"
+                                    + " the refusal is specific to fetching rather than a dead"
+                                    + " session");
+                        }
                         return;
                     }
 
@@ -2446,6 +2621,14 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     }
 
     private synchronized void showLastDeviceLocations() {
+        // **A fetch outlives the screen that started it**, on purpose: each tag's result is
+        // stored as it lands, and cutting the walk short would throw that away. So a rebuilt
+        // map's old instance still hears every answer, and must not draw it on views and a
+        // map provider that have been torn down.
+        if (this.isDestroyed()) {
+            Log.d(TAG, "Not redrawing: this map screen has been destroyed");
+            return;
+        }
         for (BeaconData beaconData : this.beacons.values()) {
             BeaconInformation beacon = beaconData.getInfo();
             final String beaconId = beacon.getBeaconId();
@@ -2512,8 +2695,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         String markerId = this.mapProvider.addMarker(marker);
         this.currentMarkers.put(beaconId, markerId); // 存储markerId而不是Marker对象
 
-        if (this.currentMarkers.size() == 1) {
-            // for the first marker, navigate to it smoothly on the map!
+        if (this.currentMarkers.size() == 1 && !this.openingCameraRestored) {
+            // The first marker steers the camera - unless the user's own stored view
+            // was just put back, which outranks any pin.
             this.goToBeaconOnMap(beaconId, this.initialZoom());
         }
     }
@@ -2586,7 +2770,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             if (!this.beacons.containsKey(beaconId) || !this.beaconLocations.isDrawable(beaconId)) {
                 Log.i(TAG, "Cleaning up view for beaconId=" + beaconId + " which did not have any locations associated with itself anymore");
                 View view = this.dynamicCardsForTag.get(beaconId);
-                cardsContainer.removeView(view);
+                CardSlots.detach(view);
                 this.dynamicCardsForTag.remove(beaconId);
             }
         }
@@ -2629,7 +2813,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             if (!this.dynamicCardsForTag.containsKey(beaconId)) {
                 // MAKE A NEW CARD
                 v = (FrameLayout) this.getLayoutInflater().inflate(R.layout.maps_tag_card, null);
-                cardsContainer.addView(v, Math.min(index, cardsContainer.getChildCount()));
+                CardSlots.placeAt(cardsContainer, v, index);
                 this.dynamicCardsForTag.put(beaconId, v);
             } else {
                 // UPDATE EXISTING CARD
@@ -2718,8 +2902,10 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                                     place.timestampMs, now, DateUtils.MINUTE_IN_MILLIS).toString());
                 }
                 deviceLastUpdate.setText(line);
-                // Nothing live to pulse for once the sighting has aged out.
+                // Nothing live to pulse for once the sighting has aged out, and no battery
+                // reading that is current either.
                 ((ImageView) v.findViewById(R.id.device_nearby_pulse)).setVisibility(GONE);
+                NearbyBatteryIcon.show(v.findViewById(R.id.device_nearby_battery), null);
             }
 
             // **Put an existing card where it now belongs.** Cards are created once and reused,
@@ -2727,11 +2913,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             // otherwise - the model would be in the new order and the screen in the old one.
             // Only moved when it is actually in the wrong place: removeView/addView on every
             // pass would detach and reattach every card on every refresh tick, which loses the
-            // scroll position and interrupts anything mid-animation.
-            if (cardsContainer.indexOfChild(v) != index) {
-                cardsContainer.removeView(v);
-                cardsContainer.addView(v, Math.min(index, cardsContainer.getChildCount()));
-            }
+            // scroll position and interrupts anything mid-animation. See CardSlots for why a plain
+            // removeView/addView pair is not enough.
+            CardSlots.placeAt(cardsContainer, v, index);
 
             index++;
         }
@@ -2815,7 +2999,15 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                 .observeOn(AndroidSchedulers.mainThread())
                 .doOnNext(reports -> {
                     this.addBeaconLocationsToCurrent(reports);
-                    this.showLastDeviceLocations();
+                    // **A failed redraw must not end the fetch.** An exception here is an
+                    // onError for the whole walk, so the tags after this one were not fetched
+                    // and their key alignment work was not stored (rule 6). Seen 2026-11-21.
+                    try {
+                        this.showLastDeviceLocations();
+                    } catch (final RuntimeException e) {
+                        Log.e(TAG, "Could not redraw after a tag's reports arrived;"
+                                + " fetching the rest anyway", e);
+                    }
                 })
                 .flatMapCompletable((__) -> this.updateBeaconGeocodings())
                 .observeOn(AndroidSchedulers.mainThread())
@@ -2917,7 +3109,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                     // every accessory in turn and the stream completes as though it merely found
                     // nothing. Carrying on is right for one tag that would not answer; it is not
                     // right when the reason is the same for all of them and no retry will fix it.
-                    this.runOnUiThread(this::askForACodeIfTheSessionNeedsOne);
+                    this.runOnUiThread(this::askForACodeAfterAFailedFetch);
                 }));
     }
 
@@ -2987,6 +3179,15 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
      * while the question is being answered.
      */
     private void armLongFetchBannerIfSlow(final List<AccessoryRequest> requests) {
+        // Which tags this batch is fetching, so the banner can count only those with nothing on
+        // screen. Recorded whether or not the batch turns out slow: an overlapping slow one
+        // shows the banner, and these must be counted in it too.
+        final List<String> beaconIds = new ArrayList<>();
+        for (final AccessoryRequest request : requests) {
+            beaconIds.add(request.getBeaconId());
+        }
+        this.longFetchBannerHandler.post(() -> this.bannerState.lookingFor(beaconIds));
+
         var async = this.beaconRepo.aFetchOfTheseWouldBeSlow(requests)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
@@ -3019,41 +3220,40 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                 return;
             }
             this.longFetchBannerHandler.removeCallbacks(this.showLongFetchBanner);
-            this.setLongFetchBannerVisible(false);
+            this.updateLongFetchBanner();
         });
     }
 
-    /** Records how far through the batch we are, so the banner can say so. */
+    /** One accessory finished: one fewer may be missing. The position itself is not shown. */
     private void setLongFetchProgress(int done, int total) {
-        this.longFetchBannerHandler.post(() -> {
-            this.bannerState.setProgress(done, total);
-
-            TextView banner = this.findViewById(R.id.long_fetch_banner);
-            if (banner != null && banner.getVisibility() == VISIBLE) {
-                banner.setText(this.longFetchBannerText());
-            }
-        });
+        this.longFetchBannerHandler.post(this::updateLongFetchBanner);
     }
 
-    private String longFetchBannerText() {
-        if (!this.bannerState.hasCount()) {
-            return this.getString(R.string.resolving_tags_banner);
-        }
-        return this.getString(
-                R.string.resolving_tags_banner_progress,
-                this.bannerState.displayedPosition(),
-                this.bannerState.total());
+    /**
+     * Whether a tag already has something on screen: a position from a report, or a Bluetooth
+     * sighting fresh enough to show as Nearby. Either way the wait gains it nothing.
+     */
+    private boolean hasSomethingToShow(final String beaconId) {
+        return this.currentMarkers.containsKey(beaconId)
+                || this.nearbySightings.freshFor(beaconId, System.currentTimeMillis()) != null;
     }
 
-    private void setLongFetchBannerVisible(boolean visible) {
-        TextView banner = this.findViewById(R.id.long_fetch_banner);
+    /**
+     * Show, update or hide the banner from the current state. Called whenever the answer can
+     * change: the delay passing, a tag fetched, a tag heard, the batch ending.
+     */
+    private void updateLongFetchBanner() {
+        final View banner = this.findViewById(R.id.long_fetch_banner);
         if (banner == null) {
             return;
         }
-        if (visible) {
-            banner.setText(this.longFetchBannerText());
+        final boolean show = this.bannerState.shouldShow(this::hasSomethingToShow);
+        if (show) {
+            final TextView text = this.findViewById(R.id.long_fetch_banner_text);
+            text.setText(this.getString(R.string.finding_tags_banner,
+                    this.bannerState.stillMissing(this::hasSomethingToShow)));
         }
-        banner.setVisibility(visible ? VISIBLE : GONE);
+        banner.setVisibility(show ? VISIBLE : GONE);
     }
 
     private boolean isAppleServiceInitialised() {
@@ -3183,6 +3383,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     }
 
     private void handleSendToLogin() {
+        this.leavingForSignIn = true;
         this.finish(); // finish current activity, send to login.
         // Login will send back to instance of this if it succeeds.
         Intent intent = new Intent(this, AppleLoginActivity.class);

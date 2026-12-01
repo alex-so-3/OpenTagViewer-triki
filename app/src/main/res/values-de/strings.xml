@@ -110,8 +110,6 @@
     <string name="map_provider_amap">AMap (高德地图)</string>
     <string name="maps_api_key_missing_title">Google Maps API-Schlüssel fehlt</string>
     <string name="maps_api_key_missing_message">Dieser Build enthält keinen Google Maps API-Schlüssel, daher wird die Karte nicht geladen. Fügen Sie MAPS_API_KEY zu secrets.properties hinzu und erstellen Sie den Build neu, oder wählen Sie in den Einstellungen einen anderen Kartenanbieter.</string>
-    <string name="resolving_tags_banner">Ihre Tags werden zum ersten Mal geortet. Sie erscheinen nach und nach, zuletzt gesehene zuerst – bitte lassen Sie die App geöffnet.</string>
-    <string name="resolving_tags_banner_progress">Tags werden geortet (%1$d von %2$d). Sie erscheinen nach und nach, zuletzt gesehene zuerst – bitte lassen Sie die App geöffnet.</string>
     <string name="anisette_mode_title">Anmeldedaten</string>
     <string name="anisette_mode_local">Auf diesem Gerät</string>
     <string name="anisette_mode_remote">Externer Server</string>
@@ -213,8 +211,6 @@ Ihre Tags und deren Standortverlauf bleiben auf diesem Telefon – es ist nichts
     <string name="vendor_lookup_hint">%1$s ist eine Firmenkennung der Bluetooth SIG. Tippe darauf, um nachzuschlagen, wer das hergestellt hat.</string>
     <string name="rename_failed_title">Der Name wurde nicht geändert</string>
     <string name="rename_failed_message">Dieser Tag wird in deinem Apple-Konto benannt, eine Umbenennung muss also Apple erreichen – und das hat gerade nicht geklappt. Es wurde nichts geändert. Prüfe deine Verbindung und versuche es erneut.</string>
-    <string name="icloud_fetch_from_settings_subtitle">Die Tags aus deinem Konto hinzufügen oder die vorhandenen aktualisieren</string>
-    <string name="icloud_fetch_from_settings_linked">Mit deinem Apple-Konto verknüpft. Tippe, um nach neuen oder geänderten Tags zu suchen.</string>
     <string name="icloud_link_account_action">Tags über Apple-Konto verknüpfen</string>
     <string name="tag_ignored_summary">Seit Monaten keine Updates – Suche pausiert</string>
     <string name="tag_ignored_retry">Jetzt prüfen</string>
@@ -235,7 +231,6 @@ Ihre Tags und deren Standortverlauf bleiben auf diesem Telefon – es ist nichts
     <string name="battery_level_very_low">Kritisch niedrig (~5-10%) – fast leer</string>
     <string name="battery_level_icloud_only">Nur aus iCloud gelesene Tags aktualisieren diesen Wert. Ein aus einer Datei importierter Tag behält den Wert, den er beim Export hatte.</string>
     <string name="icloud_unlink_title">Verknüpfung mit meinem Apple-Konto aufheben</string>
-    <string name="icloud_unlink_subtitle">Diese App liest dann keine Tags mehr aus deinem Konto</string>
     <string name="icloud_unlink_confirm_title">Verknüpfung mit dem Apple-Konto aufheben?</string>
     <string name="icloud_unlink_confirm_message">Diese App liest deine Tags dann nicht mehr von Apple. Bereits importierte Tags bleiben mit ihrem Standortverlauf auf diesem Gerät — sie werden aber nicht mehr aus deinem Konto aktualisiert.
 
@@ -247,7 +242,6 @@ Du kannst sie später wieder verknüpfen. Dafür brauchst du den Gerätecode dei
     <string name="icloud_unlink_failed">Die Verknüpfung mit deinem Apple-Konto konnte nicht aufgehoben werden. Bitte versuche es erneut.</string>
     <string name="no_app_to_open_a_map_with">Keine App auf diesem Telefon kann eine Karte öffnen</string>
     <string name="icloud_loading_opening_account">Apple-Konto wird geöffnet …</string>
-    <string name="icloud_loading_waiting_for_location_check">Warten auf den Abschluss der Standortprüfung …</string>
     <string name="export_logs">Protokolle exportieren</string>
     <string name="log_file_has_been_exported_successfully">Protokolldatei wurde exportiert</string>
     <string name="failed_to_export_log_file">Protokolldatei konnte nicht exportiert werden</string>
@@ -327,7 +321,6 @@ Du kannst das jetzt einrichten oder jederzeit später in den Einstellungen.</str
     <string name="ring_status_success">Klingelt!</string>
     <string name="nearby_now">In der Nähe</string>
     <string name="nearby_now_with_battery">In der Nähe · Akku %1$s</string>
-    <string name="nearby_now_with_battery_and_signal">In der Nähe (%2$s) · Akku %1$s</string>
     <string name="battery_from_tag_itself">Gerade per Bluetooth vom Tag selbst gelesen, nicht aus iCloud.</string>
     <string name="battery_short_full">voll</string>
     <string name="battery_short_medium">mittel</string>
@@ -354,6 +347,18 @@ Du kannst das jetzt einrichten oder jederzeit später in den Einstellungen.</str
     <string name="left_behind_seconds_explainer">Wie lange ein Tag nicht zu hören sein darf, bevor die App entscheidet, dass du ihn zurückgelassen hast. Ab der Hälfte dieser Zeit sucht sie mit voller Leistung, ein kürzerer Wert warnt also früher und kostet mehr Akku.</string>
     <string name="left_behind_sound">Alarmton</string>
     <string name="left_behind_sound_default">Standard-Alarmton</string>
+    <string name="history_retention_title">Standortverlauf behalten</string>
+    <string name="history_retention_forever">Für immer</string>
+    <string name="history_retention_1_year">1 Jahr</string>
+    <string name="history_retention_6_months">6 Monate</string>
+    <string name="history_retention_3_months">3 Monate</string>
+    <string name="history_retention_1_month">1 Monat</string>
+    <string name="history_retention_confirm_title">Älteren Verlauf löschen?</string>
+    <string name="history_retention_confirm_message">Positionen, die älter als der gewählte Zeitraum sind, werden jetzt gelöscht und danach bei jedem Start der App. Das gilt auch für importierten Verlauf. Jeder Tag behält seine letzte bekannte Position.
+
+Das kann nicht rückgängig gemacht werden. Exportiere vorher den Verlauf, wenn du eine Kopie möchtest.</string>
+    <string name="history_retention_confirm_button">Löschen</string>
+    <string name="history_retention_delete_failed">Der ältere Verlauf konnte nicht gelöscht werden. Die App versucht es beim nächsten Start erneut.</string>
     <string name="icloud_membership_unreadable_title">Apple-Konto erneut verbinden</string>
     <string name="icloud_membership_unreadable_message">Diese App hat eine Verbindung zu deinem Apple-Konto gespeichert, kann sie aber nicht mehr lesen. Die dafür nötigen Schlüssel liegen im sicheren Speicher dieses Geräts und lassen sich nicht wiederherstellen – die Verbindung muss also neu hergestellt werden.
 
@@ -394,8 +399,6 @@ Wenn Apple die Anfrage lediglich abgelehnt hat, lohnt es sich, zu warten und es 
     <string name="anisette_report_crash">Dieses Handy melden</string>
     <string name="anisette_crash_report_body">Apples Anmeldebibliothek stürzt auf diesem Handy ab, sobald sie geladen wird. Auf den meisten Handys funktioniert sie, und wir wissen noch nicht, was die betroffenen gemeinsam haben.\n\nOpenTagViewer nutzt für diesen Schritt jetzt einen Server, du kannst dich also anmelden und die App normal verwenden. Ein Bericht mit den Angaben unten hilft uns, die Ursache zu finden.</string>
     <string name="login_failed_refused_before_password">Apple hat die Anmeldung mit dieser Apple-ID abgelehnt, bevor dein Passwort geprüft wurde. Es erneut einzugeben hilft also nicht. Prüfe, ob du dich auf account.apple.com anmelden kannst und ob Apple dort etwas von dir verlangt. Ein Remote-Server stellt sich Apple als anderes Gerät vor, einen Versuch ist das wert. Apple meldete: %1$s</string>
-    <string name="extra_sources">Weitere Standortquellen (experimentell)</string>
-    <string name="extra_sources_subtitle">Google-Find-Hub-Tracker</string>
     <string name="extra_sources_explainer">Experimentell. Orte die Tracker deines Google-Kontos über deinen eigenen googlefind-Dienst. Sie lassen sich als Geräte hinzufügen oder mit einem Gerät verknüpfen, sodass die Berichte beider Netzwerke auf einer Markierung erscheinen.</string>
     <string name="google_find_hub_explainer">Berichte der Tracker in deinem Google-Konto über einen googlefind-Dienst. Neue Standorte werden nur beim Aktualisieren eines Tags angefordert.</string>
     <string name="server_url">Serveradresse</string>
@@ -454,4 +457,64 @@ Wenn Apple die Anfrage lediglich abgelehnt hat, lohnt es sich, zu warten und es 
     <string name="device_password_length">Das Passwort muss genau 8 Zeichen lang sein</string>
     <string name="device_settings_written">Gespeichert – das Gerät startet mit den neuen Einstellungen neu</string>
     <string name="google_named_place_x_y">Google: %1$s, %2$s</string>
+    <string name="battery_icon_description">Akku %1$s</string>
+    <string name="anisette_login_needs_coreadi">Dieses Telefon konnte eine benötigte Datei nicht von Apple herunterladen (macOS CoreADI). Lade das iTunes-12.8.3-Image über den Link unten herunter, am Computer oder im Browser, lege es auf dieses Telefon und wähle es hier aus. Ein Server kann dich zwar anmelden, aber die Standorte deiner Tags werden darüber nicht geladen.</string>
+    <string name="anisette_local_needs_coreadi">Dieses Telefon konnte eine benötigte Datei nicht von Apple herunterladen (macOS CoreADI). Lade das iTunes-12.8.3-Image am Computer oder im Browser herunter, lege es auf dieses Telefon und wähle es hier aus.</string>
+    <string name="anisette_coreadi_copy_link">Download-Link kopieren</string>
+    <string name="finding_tags_banner">Deine Tags werden gesucht… noch %1$d. Lass die App geöffnet.</string>
+    <string name="import_choice_exporter">Tags aus dem OpenTagViewer-Exporter</string>
+    <string name="import_choice_openhaystack">OpenHaystack-Schlüssel</string>
+    <string name="import_choice_google">Google Find Hub (experimentell)</string>
+    <string name="import_choice_exporter_subtitle">Die .zip-Datei des OpenTagViewer-Exporters</string>
+    <string name="import_choice_openhaystack_subtitle">Eine .keys-Datei aus OpenHaystack</string>
+    <string name="import_choice_google_subtitle">Tracker in deinem Google-Konto</string>
+    <string name="icloud_link_title">Apple-iCloud-Verknüpfung</string>
+    <string name="icloud_link_subtitle_linked">Verknüpft. Tippe, um nach neuen Tags zu suchen oder die Verknüpfung aufzuheben.</string>
+    <string name="icloud_link_subtitle_unlinked">Nicht verknüpft. Tippe, um deine Tags aus deinem Apple-Konto zu holen.</string>
+    <string name="settings_google_find_hub">Google Find Hub (experimentell)</string>
+    <string name="settings_google_find_hub_subtitle">Tracker in deinem Google-Konto</string>
+    <string name="icloud_link_status_linked">Mit deinem Apple-Konto verknüpft</string>
+    <string name="icloud_link_status_linked_detail">Dieses Telefon kann deine Tags ohne Gerätecode erneut aus iCloud lesen.</string>
+    <string name="icloud_link_status_unlinked">Nicht verknüpft</string>
+    <string name="icloud_link_status_unlinked_detail">Verbinde einmalig mit dem Code eines deiner Apple-Geräte. Danach genügt ein Tippen, um nach neuen Tags zu suchen.</string>
+    <string name="icloud_link_connect_button">Tags aus iCloud verbinden</string>
+    <string name="icloud_link_check_button">Nach neuen Tags suchen</string>
+    <string name="onboarding_step">Schritt %1$d von %2$d</string>
+    <string name="onboarding_tags_title">Deine Tags holen</string>
+    <string name="onboarding_tags_body">Lies deine Tags aus deinem iCloud-Konto. Du kannst später auch eine Datei aus dem Exporter importieren, über das Menü der Karte.</string>
+    <string name="onboarding_later">Später</string>
+    <string name="onboarding_nearby_title">Tags in deiner Nähe</string>
+    <string name="onboarding_nearby_body">Bluetooth zeigt, wenn ein Tag in der Nähe ist, und lässt ihn klingeln. Der Standort zeigt dich auf der Karte.</string>
+    <string name="onboarding_allow">Erlauben</string>
+    <string name="onboarding_updates_title">Neue Versionen</string>
+    <string name="onboarding_updates_yes">Täglich prüfen</string>
+    <string name="onboarding_updates_no">Nein danke</string>
+    <string name="updates_explained">Einmal täglich bei GitHub nach einer neuen Version der App suchen? GitHub sieht dabei deine IP-Adresse.</string>
+    <string name="updates_title">App-Updates</string>
+    <string name="updates_subtitle_off">Version %1$s · Prüfung ist aus</string>
+    <string name="updates_subtitle_unchecked">Version %1$s · Noch nicht geprüft</string>
+    <string name="updates_subtitle_current">Version %1$s · Aktuell</string>
+    <string name="updates_subtitle_available">Version %1$s · %2$s verfügbar</string>
+    <string name="updates_checking">GitHub wird geprüft…</string>
+    <string name="updates_check_failed">GitHub ist nicht erreichbar. Versuche es später erneut.</string>
+    <string name="updates_turn_on">Einschalten</string>
+    <string name="updates_turn_off">Ausschalten</string>
+    <string name="updates_check_now">Jetzt prüfen</string>
+    <string name="updates_open_release">Release-Seite öffnen</string>
+    <string name="updates_available">Version %1$s ist erschienen</string>
+    <string name="updates_update">Aktualisieren</string>
+    <string name="onboarding_setup">Einrichtung</string>
+    <string name="settings_section_appearance">Darstellung</string>
+    <string name="settings_section_tags">Tags</string>
+    <string name="settings_section_app">App</string>
+    <string name="anisette_coreadi_card_title">Eine Datei von Apple konnte nicht geladen werden</string>
+    <string name="remove_tag_also_erase_history">Auch den Standortverlauf löschen. Ein erneuter Import des Tags bringt ihn nicht zurück.</string>
+    <string name="remove_tags_also_erase_history">Auch deren Standortverlauf löschen. Ein erneuter Import der Tags bringt ihn nicht zurück.</string>
+    <string name="logout_also_erase_data">Auch alle Tags auf diesem Telefon samt Schlüsseln und Standortverlauf sowie die iCloud-Verknüpfung löschen</string>
+    <string name="erase_all_data_title">Alle Daten löschen</string>
+    <string name="erase_all_data_subtitle">Alle Tags samt Schlüsseln und Standortverlauf von diesem Telefon löschen und abmelden</string>
+    <string name="erase_all_data_confirm_title">Alle Daten löschen?</string>
+    <string name="erase_all_data_confirm_message">Alle Tags auf diesem Telefon werden gelöscht, samt Schlüsseln und Standortverlauf, ebenso die Importe, aus denen sie stammen, und die iCloud-Verknüpfung. Du wirst von deinem Apple-Konto abgemeldet. Deine Einstellungen bleiben erhalten.\n\nDas lässt sich nicht rückgängig machen. Ein aus einer Datei importierter Tag kommt nur zurück, wenn du diese Datei erneut importierst.\n\nDie App wird dadurch nicht aus deinem Apple-Konto entfernt. Das muss auf einem Apple-Gerät geschehen.</string>
+    <string name="erase_all_data_confirm_button">Löschen</string>
+    <string name="error_erasing_data">Es konnte nicht alles auf diesem Telefon gelöscht werden, daher bist du weiterhin angemeldet. Deine Tags sind noch da, die iCloud-Verknüpfung ist aber möglicherweise schon gelöscht. Versuche es erneut.</string>
 </resources>

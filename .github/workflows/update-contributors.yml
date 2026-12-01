@@ -64,9 +64,9 @@ jobs:
           && github.event.pull_request.user.type != 'Bot')
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
@@ -75,11 +75,12 @@ jobs:
       # GitHub computes `/stats/contributors` asynchronously and caches it. Merging invalidates
       # that cache, so this run gets either a 202 it waits out or a cached 200 from before the
       # merge - and the second looks exactly like success: no diff, no pull request, green tick.
-      # Naming who this run was fired for turns that into a failed run somebody can see.
+      # Naming who this run was fired for turns that into a warning on the run somebody can see.
       #
-      # It is not a gate on anything, and a red run here means only "the weekly schedule will
-      # credit them instead". Failing loudly is the point; it is the difference between knowing
-      # this trigger works and assuming it does.
+      # A warning and not a failure, because neither cause is fixed by a rerun. The usual one is a
+      # contributor whose commit email is not on their GitHub account: GitHub links none of their
+      # commits, so they are absent from every run, and failing turned each of their merges into a
+      # red run while also skipping the pull request below. The warning says which cause it was.
       # **The login goes through `env:`, never interpolated into the command line.** It is a
       # value an outside person chooses, this job runs with a write token, and `${{ }}` inside
       # `run:` is textual substitution into the shell - which is the standard injection route
@@ -99,7 +100,7 @@ jobs:
           fi
 
       - name: Open a PR if anything changed
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           commit-message: Update the bundled contributor list
           title: Update the bundled contributor list

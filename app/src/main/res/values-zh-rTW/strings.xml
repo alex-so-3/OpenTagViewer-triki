@@ -110,8 +110,6 @@
     <string name="how_do_i_get_the_zip"><u>如何取得 zip 檔案？</u></string>
     <string name="maps_api_key_missing_title">缺少 Google 地圖 API Key</string>
     <string name="maps_api_key_missing_message">此版本未包含 Google 地圖 API Key，因此無法載入地圖。請在 secrets.properties 中新增 MAPS_API_KEY 後重新建置，或在設定中選擇其他地圖提供商。</string>
-    <string name="resolving_tags_banner">正在首次定位你的標籤。找到一個顯示一個，最近出現過的優先，請保持應用程式開啟。</string>
-    <string name="resolving_tags_banner_progress">正在定位你的標籤（第 %1$d 個，共 %2$d 個）。找到一個顯示一個，最近出現過的優先，請保持應用程式開啟。</string>
     <string name="anisette_mode_title">登入資料</string>
     <string name="anisette_mode_local">在本裝置產生</string>
     <string name="anisette_mode_remote">遠端伺服器</string>
@@ -213,8 +211,6 @@
     <string name="vendor_lookup_hint">%1$s 是藍牙技術聯盟（SIG）的廠商識別碼。點一下即可查詢它出自哪家廠商。</string>
     <string name="rename_failed_title">名稱未變更</string>
     <string name="rename_failed_message">此標籤的名稱儲存在你的 Apple 帳戶中，因此重新命名需要送達 Apple，而剛才沒有成功。沒有任何變更。請檢查網路連線後再試一次。</string>
-    <string name="icloud_fetch_from_settings_subtitle">加入你帳戶中的標籤，或更新已匯入的標籤</string>
-    <string name="icloud_fetch_from_settings_linked">已連結你的 Apple 帳戶。點一下可檢查是否有新增或變更的標籤。</string>
     <string name="icloud_link_account_action">透過 Apple 帳戶連結標籤</string>
     <string name="tag_ignored_summary">數月無更新 — 已暫停尋找</string>
     <string name="tag_ignored_retry">立即檢查</string>
@@ -235,7 +231,6 @@
     <string name="battery_level_very_low">極低（約 5-10%）— 幾乎耗盡</string>
     <string name="battery_level_icloud_only">只有從 iCloud 讀取的標籤才會更新此值。從檔案匯入的標籤會保留匯出時的數值。</string>
     <string name="icloud_unlink_title">取消連結我的 Apple 帳戶</string>
-    <string name="icloud_unlink_subtitle">讓此 App 不再從你的帳戶讀取標籤</string>
     <string name="icloud_unlink_confirm_title">要取消連結你的 Apple 帳戶嗎？</string>
     <string name="icloud_unlink_confirm_message">此 App 將不再從 Apple 讀取你的標籤。已匯入的標籤及其位置紀錄會保留在本裝置上，但不會再從你的帳戶更新。
 
@@ -247,7 +242,6 @@
     <string name="icloud_unlink_failed">無法取消連結你的 Apple 帳戶，請重試。</string>
     <string name="no_app_to_open_a_map_with">此手機上沒有可以開啟地圖的應用程式</string>
     <string name="icloud_loading_opening_account">正在開啟您的 Apple 帳戶…</string>
-    <string name="icloud_loading_waiting_for_location_check">正在等待位置檢查完成…</string>
     <string name="export_logs">匯出日誌</string>
     <string name="log_file_has_been_exported_successfully">日誌檔案已匯出</string>
     <string name="failed_to_export_log_file">無法匯出日誌檔案</string>
@@ -333,7 +327,6 @@
     <string name="battery_short_low">偏低</string>
     <string name="battery_short_very_low">極低</string>
     <string name="battery">電量</string>
-    <string name="nearby_now_with_battery_and_signal">在附近（%2$s）· 電量%1$s</string>
     <string name="heard_over_bluetooth">透過藍牙</string>
     <string name="last_seen">最後收到</string>
     <string name="signal">訊號強度</string>
@@ -354,6 +347,18 @@
     <string name="left_behind_seconds_explainer">標籤失去訊號多久後，應用程式才判定你把它落下了。超過一半時間後會全力搜尋，所以時間越短提醒越早，也越耗電。</string>
     <string name="left_behind_sound">警報聲</string>
     <string name="left_behind_sound_default">預設警報聲</string>
+    <string name="history_retention_title">位置紀錄保留時間</string>
+    <string name="history_retention_forever">永久</string>
+    <string name="history_retention_1_year">1 年</string>
+    <string name="history_retention_6_months">6 個月</string>
+    <string name="history_retention_3_months">3 個月</string>
+    <string name="history_retention_1_month">1 個月</string>
+    <string name="history_retention_confirm_title">刪除較舊的歷史記錄？</string>
+    <string name="history_retention_confirm_message">早於所選時間的位置會立即刪除，之後每次啟動 App 時也會刪除，包括你匯入的歷史記錄。每個標籤會保留其最後已知位置。
+
+此操作無法復原。如需副本，請先匯出歷史記錄。</string>
+    <string name="history_retention_confirm_button">刪除</string>
+    <string name="history_retention_delete_failed">無法刪除較舊的歷史記錄。App 會在下次啟動時重試。</string>
     <string name="icloud_membership_unreadable_title">請重新連接你的 Apple 帳戶</string>
     <string name="icloud_membership_unreadable_message">本應用程式儲存了與你的 Apple 帳戶的連線，但已無法讀取。所需的金鑰保存在本裝置的安全儲存空間中，且無法復原，因此必須重新建立連線。
 
@@ -394,8 +399,6 @@
     <string name="anisette_report_crash">回報這支手機</string>
     <string name="anisette_crash_report_body">Apple 的登入函式庫在這支手機上一載入就會當機。它在大多數手機上都能正常運作，我們還不知道受影響的手機有什麼共通點。\n\nOpenTagViewer 現在改用伺服器完成這一步，因此你可以正常登入和使用 App。附上下方資訊的回報能幫助我們找到原因。</string>
     <string name="login_failed_refused_before_password">Apple 在檢查你的密碼之前就拒絕開始登入此 Apple ID，所以重新輸入密碼沒有用。請確認你能否在 account.apple.com 登入，以及 Apple 是否在那裡要求你做什麼。遠端伺服器會以另一台裝置的身分出現在 Apple 面前，值得一試。Apple 的回覆：%1$s</string>
-    <string name="extra_sources">其他位置來源（實驗性）</string>
-    <string name="extra_sources_subtitle">Google Find Hub 追蹤器</string>
     <string name="extra_sources_explainer">實驗性功能。透過你自己的 googlefind 服務定位 Google 帳戶中的追蹤器。可將其新增為裝置，或連結到某個裝置，讓兩個網路的報告顯示在同一個標記上。</string>
     <string name="google_find_hub_explainer">透過 googlefind 服務取得你 Google 帳戶中追蹤器的報告。只在重新整理標籤時要求新位置。</string>
     <string name="server_url">伺服器位址</string>
@@ -454,4 +457,64 @@
     <string name="device_password_length">密碼必須剛好 8 個字元</string>
     <string name="device_settings_written">已儲存——裝置將以新設定重新啟動</string>
     <string name="google_named_place_x_y">Google：%1$s，%2$s</string>
+    <string name="battery_icon_description">電量%1$s</string>
+    <string name="anisette_login_needs_coreadi">此手機無法從 Apple 下載所需的檔案（macOS CoreADI）。請透過下方連結在電腦或瀏覽器中下載 iTunes 12.8.3 磁碟映像，放到此手機上並在此處選擇。伺服器仍可讓你登入，但無法透過它載入標籤的位置。</string>
+    <string name="anisette_local_needs_coreadi">此手機無法從 Apple 下載所需的檔案（macOS CoreADI）。請在電腦或瀏覽器中下載 iTunes 12.8.3 磁碟映像，放到此手機上並在此處選擇。</string>
+    <string name="anisette_coreadi_copy_link">複製下載連結</string>
+    <string name="finding_tags_banner">正在尋找你的標籤… 還剩 %1$d 個。請保持應用程式開啟。</string>
+    <string name="import_choice_exporter">OpenTagViewer 匯出工具的標籤</string>
+    <string name="import_choice_openhaystack">OpenHaystack 金鑰</string>
+    <string name="import_choice_google">Google Find Hub（實驗性）</string>
+    <string name="import_choice_exporter_subtitle">由 OpenTagViewer 匯出工具產生的 .zip 檔案</string>
+    <string name="import_choice_openhaystack_subtitle">來自 OpenHaystack 的 .keys 檔案</string>
+    <string name="import_choice_google_subtitle">你的 Google 帳戶中的追蹤器</string>
+    <string name="icloud_link_title">Apple iCloud 連結</string>
+    <string name="icloud_link_subtitle_linked">已連結。輕觸以檢查新標籤或取消連結。</string>
+    <string name="icloud_link_subtitle_unlinked">未連結。輕觸以從你的 Apple 帳戶取得標籤。</string>
+    <string name="settings_google_find_hub">Google Find Hub（實驗性）</string>
+    <string name="settings_google_find_hub_subtitle">你的 Google 帳戶中的追蹤器</string>
+    <string name="icloud_link_status_linked">已連結你的 Apple 帳戶</string>
+    <string name="icloud_link_status_linked_detail">此手機無需裝置密碼即可再次從 iCloud 讀取你的標籤。</string>
+    <string name="icloud_link_status_unlinked">未連結</string>
+    <string name="icloud_link_status_unlinked_detail">使用你的一台 Apple 裝置的密碼連接一次。之後檢查新標籤只需輕觸一下。</string>
+    <string name="icloud_link_connect_button">連接 iCloud 中的標籤</string>
+    <string name="icloud_link_check_button">檢查新標籤</string>
+    <string name="onboarding_step">第 %1$d 步，共 %2$d 步</string>
+    <string name="onboarding_tags_title">取得你的標籤</string>
+    <string name="onboarding_tags_body">從你的 iCloud 帳戶讀取標籤。之後也可以從地圖選單匯入匯出工具產生的檔案。</string>
+    <string name="onboarding_later">稍後再說</string>
+    <string name="onboarding_nearby_title">附近的標籤</string>
+    <string name="onboarding_nearby_body">藍牙可顯示標籤就在附近，並讓它響鈴。位置資訊可在地圖上顯示你的位置。</string>
+    <string name="onboarding_allow">允許</string>
+    <string name="onboarding_updates_title">新版本</string>
+    <string name="onboarding_updates_yes">每天檢查</string>
+    <string name="onboarding_updates_no">不用了</string>
+    <string name="updates_explained">每天在 GitHub 上檢查一次 App 的新版本？檢查時 GitHub 會看到你的 IP 位址。</string>
+    <string name="updates_title">App 更新</string>
+    <string name="updates_subtitle_off">版本 %1$s · 檢查已關閉</string>
+    <string name="updates_subtitle_unchecked">版本 %1$s · 尚未檢查</string>
+    <string name="updates_subtitle_current">版本 %1$s · 已是最新</string>
+    <string name="updates_subtitle_available">版本 %1$s · 可更新至 %2$s</string>
+    <string name="updates_checking">正在檢查 GitHub…</string>
+    <string name="updates_check_failed">無法連線到 GitHub，請稍後再試。</string>
+    <string name="updates_turn_on">開啟</string>
+    <string name="updates_turn_off">關閉</string>
+    <string name="updates_check_now">立即檢查</string>
+    <string name="updates_open_release">開啟發布頁面</string>
+    <string name="updates_available">版本 %1$s 已發布</string>
+    <string name="updates_update">更新</string>
+    <string name="onboarding_setup">設定</string>
+    <string name="settings_section_appearance">外觀</string>
+    <string name="settings_section_tags">標籤</string>
+    <string name="settings_section_app">App</string>
+    <string name="anisette_coreadi_card_title">無法從 Apple 下載檔案</string>
+    <string name="remove_tag_also_erase_history">同時刪除其位置記錄。再次匯入該標籤也無法復原。</string>
+    <string name="remove_tags_also_erase_history">同時刪除它們的位置記錄。再次匯入這些標籤也無法復原。</string>
+    <string name="logout_also_erase_data">同時清除此手機上的所有標籤（包括金鑰和位置記錄）以及 iCloud 連結</string>
+    <string name="erase_all_data_title">清除所有資料</string>
+    <string name="erase_all_data_subtitle">從此手機刪除所有標籤及其金鑰和位置記錄，並登出</string>
+    <string name="erase_all_data_confirm_title">清除所有資料？</string>
+    <string name="erase_all_data_confirm_message">此手機上的所有標籤將被刪除，連同其金鑰、位置記錄、匯入來源以及 iCloud 連結。你將登出 Apple 帳戶。你的設定會保留。\n\n此操作無法復原。從檔案匯入的標籤只有再次匯入該檔案才能恢復。\n\n這不會將此 App 從你的 Apple 帳戶中移除。移除需要在 Apple 裝置上進行。</string>
+    <string name="erase_all_data_confirm_button">清除</string>
+    <string name="error_erasing_data">無法清除此手機上的全部資料，因此你仍處於登入狀態。你的標籤仍在，但 iCloud 連結可能已被移除。請再試一次。</string>
 </resources>

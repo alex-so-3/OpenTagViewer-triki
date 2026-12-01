@@ -110,8 +110,6 @@
     <string name="map_provider_amap">AMap (高德地图)</string>
     <string name="maps_api_key_missing_title">Отсутствует ключ API Google Карт</string>
     <string name="maps_api_key_missing_message">В этой сборке нет ключа API Google Карт, поэтому карта не загрузится. Добавьте MAPS_API_KEY в secrets.properties и пересоберите приложение или выберите другого поставщика карт в настройках.</string>
-    <string name="resolving_tags_banner">Первое определение местоположения ваших меток. Они появляются по мере обнаружения, недавно замеченные — первыми. Не закрывайте приложение.</string>
-    <string name="resolving_tags_banner_progress">Определение местоположения меток (%1$d из %2$d). Они появляются по мере обнаружения, недавно замеченные — первыми. Не закрывайте приложение.</string>
     <string name="anisette_mode_title">Данные для входа</string>
     <string name="anisette_mode_local">На этом устройстве</string>
     <string name="anisette_mode_remote">Удалённый сервер</string>
@@ -213,8 +211,6 @@
     <string name="vendor_lookup_hint">%1$s — идентификатор компании Bluetooth SIG. Нажмите, чтобы найти его и узнать, кто это сделал.</string>
     <string name="rename_failed_title">Имя не изменено</string>
     <string name="rename_failed_message">Имя этой метки хранится в вашей учётной записи Apple, поэтому переименование должно дойти до Apple — сейчас этого не произошло. Ничего не изменилось. Проверьте подключение и повторите попытку.</string>
-    <string name="icloud_fetch_from_settings_subtitle">Добавить метки из вашей учётной записи или обновить уже добавленные</string>
-    <string name="icloud_fetch_from_settings_linked">Связано с вашей учётной записью Apple. Нажмите, чтобы проверить новые или изменённые метки.</string>
     <string name="icloud_link_account_action">Связать метки через учётную запись Apple</string>
     <string name="tag_ignored_summary">Нет обновлений уже несколько месяцев — поиск приостановлен</string>
     <string name="tag_ignored_retry">Проверить сейчас</string>
@@ -235,7 +231,6 @@
     <string name="battery_level_very_low">Критически низкий (~5-10%) — почти разряжен</string>
     <string name="battery_level_icloud_only">Это значение обновляется только у меток, прочитанных из iCloud. Метка, импортированная из файла, сохраняет значение на момент экспорта.</string>
     <string name="icloud_unlink_title">Отвязать мою учётную запись Apple</string>
-    <string name="icloud_unlink_subtitle">Приложение перестанет читать метки из вашей учётной записи</string>
     <string name="icloud_unlink_confirm_title">Отвязать учётную запись Apple?</string>
     <string name="icloud_unlink_confirm_message">Приложение перестанет читать ваши метки из Apple. Уже импортированные метки останутся на этом устройстве вместе с историей местоположений, но больше не будут обновляться из вашей учётной записи.
 
@@ -247,7 +242,6 @@
     <string name="icloud_unlink_failed">Не удалось отвязать учётную запись Apple. Повторите попытку.</string>
     <string name="no_app_to_open_a_map_with">На этом телефоне нет приложения, способного открыть карту</string>
     <string name="icloud_loading_opening_account">Открытие вашей учётной записи Apple…</string>
-    <string name="icloud_loading_waiting_for_location_check">Ожидание завершения проверки местоположения…</string>
     <string name="export_logs">Экспорт журналов</string>
     <string name="log_file_has_been_exported_successfully">Файл журнала экспортирован</string>
     <string name="failed_to_export_log_file">Не удалось экспортировать файл журнала</string>
@@ -333,7 +327,6 @@
     <string name="battery_short_low">низкий</string>
     <string name="battery_short_very_low">критический</string>
     <string name="battery">Батарея</string>
-    <string name="nearby_now_with_battery_and_signal">Рядом (%2$s) · Батарея %1$s</string>
     <string name="heard_over_bluetooth">По Bluetooth</string>
     <string name="last_seen">Последний сигнал</string>
     <string name="signal">Сигнал</string>
@@ -354,6 +347,18 @@
     <string name="left_behind_seconds_explainer">Сколько метка должна молчать, прежде чем приложение решит, что вы её забыли. С середины этого времени поиск идёт на полной мощности, поэтому меньшее значение предупреждает раньше и расходует больше заряда.</string>
     <string name="left_behind_sound">Звук будильника</string>
     <string name="left_behind_sound_default">Стандартный звук будильника</string>
+    <string name="history_retention_title">Хранить историю местоположений</string>
+    <string name="history_retention_forever">Всегда</string>
+    <string name="history_retention_1_year">1 год</string>
+    <string name="history_retention_6_months">6 месяцев</string>
+    <string name="history_retention_3_months">3 месяца</string>
+    <string name="history_retention_1_month">1 месяц</string>
+    <string name="history_retention_confirm_title">Удалить старую историю?</string>
+    <string name="history_retention_confirm_message">Местоположения старше выбранного срока будут удалены сейчас и затем при каждом запуске приложения. Это касается и импортированной истории. Для каждой метки сохраняется её последнее известное местоположение.
+
+Это действие нельзя отменить. Если нужна копия, сначала экспортируйте историю.</string>
+    <string name="history_retention_confirm_button">Удалить</string>
+    <string name="history_retention_delete_failed">Не удалось удалить старую историю. Приложение попробует снова при следующем запуске.</string>
     <string name="icloud_membership_unreadable_title">Подключите учётную запись Apple заново</string>
     <string name="icloud_membership_unreadable_message">Приложение хранит подключение к вашей учётной записи Apple, но больше не может его прочитать. Нужные ключи находятся в защищённом хранилище этого устройства и не подлежат восстановлению — поэтому подключение придётся выполнить заново.
 
@@ -394,8 +399,6 @@
     <string name="anisette_report_crash">Сообщить об этом телефоне</string>
     <string name="anisette_crash_report_body">На этом телефоне библиотека входа Apple падает сразу после загрузки. На большинстве телефонов она работает, и мы пока не знаем, что общего у затронутых устройств.\n\nТеперь OpenTagViewer использует для этого шага сервер, так что вы можете войти и пользоваться приложением как обычно. Отчёт с данными ниже поможет нам найти причину.</string>
     <string name="login_failed_refused_before_password">Apple отказалась начинать вход с этим Apple ID ещё до проверки пароля, поэтому вводить его заново бесполезно. Проверьте, можете ли вы войти на account.apple.com и не требует ли Apple там чего-либо. Удалённый сервер представляется Apple другим устройством — это стоит попробовать. Ответ Apple: %1$s</string>
-    <string name="extra_sources">Дополнительные источники местоположения (экспериментально)</string>
-    <string name="extra_sources_subtitle">Трекеры Google Find Hub</string>
     <string name="extra_sources_explainer">Экспериментальная функция. Определяйте местоположение трекеров вашего аккаунта Google через собственный сервис googlefind. Их можно добавить как устройства или связать с устройством, чтобы отчёты обеих сетей были на одной метке.</string>
     <string name="google_find_hub_explainer">Отчёты трекеров вашего аккаунта Google через сервис googlefind. Новые местоположения запрашиваются только при обновлении метки.</string>
     <string name="server_url">Адрес сервера</string>
@@ -454,4 +457,64 @@
     <string name="device_password_length">Пароль должен содержать ровно 8 символов</string>
     <string name="device_settings_written">Сохранено — устройство перезапустится с новыми настройками</string>
     <string name="google_named_place_x_y">Google: %1$s, %2$s</string>
+    <string name="battery_icon_description">Батарея %1$s</string>
+    <string name="anisette_login_needs_coreadi">Телефону не удалось скачать у Apple нужный файл (macOS CoreADI). Скачайте образ диска iTunes 12.8.3 по ссылке ниже — на компьютере или в браузере, — перенесите его на этот телефон и выберите здесь. Сервер по-прежнему может выполнить вход, но местоположения ваших меток через него не загрузятся.</string>
+    <string name="anisette_local_needs_coreadi">Телефону не удалось скачать у Apple нужный файл (macOS CoreADI). Скачайте образ диска iTunes 12.8.3 на компьютере или в браузере, перенесите его на этот телефон и выберите здесь.</string>
+    <string name="anisette_coreadi_copy_link">Скопировать ссылку для загрузки</string>
+    <string name="finding_tags_banner">Ищем ваши метки… осталось %1$d. Не закрывайте приложение.</string>
+    <string name="import_choice_exporter">Метки из экспортёра OpenTagViewer</string>
+    <string name="import_choice_openhaystack">Ключ OpenHaystack</string>
+    <string name="import_choice_google">Google Find Hub (экспериментально)</string>
+    <string name="import_choice_exporter_subtitle">Файл .zip, созданный экспортёром OpenTagViewer</string>
+    <string name="import_choice_openhaystack_subtitle">Файл .keys из OpenHaystack</string>
+    <string name="import_choice_google_subtitle">Трекеры в вашем аккаунте Google</string>
+    <string name="icloud_link_title">Связь с Apple iCloud</string>
+    <string name="icloud_link_subtitle_linked">Связано. Нажмите, чтобы проверить новые метки или отменить связь.</string>
+    <string name="icloud_link_subtitle_unlinked">Не связано. Нажмите, чтобы загрузить метки из аккаунта Apple.</string>
+    <string name="settings_google_find_hub">Google Find Hub (экспериментально)</string>
+    <string name="settings_google_find_hub_subtitle">Трекеры в вашем аккаунте Google</string>
+    <string name="icloud_link_status_linked">Связано с вашим аккаунтом Apple</string>
+    <string name="icloud_link_status_linked_detail">Этот телефон может снова читать метки из iCloud без код-пароля устройства.</string>
+    <string name="icloud_link_status_unlinked">Не связано</string>
+    <string name="icloud_link_status_unlinked_detail">Подключитесь один раз с код-паролем одного из ваших устройств Apple. После этого проверка новых меток — одно касание.</string>
+    <string name="icloud_link_connect_button">Подключить метки из iCloud</string>
+    <string name="icloud_link_check_button">Проверить новые метки</string>
+    <string name="onboarding_step">Шаг %1$d из %2$d</string>
+    <string name="onboarding_tags_title">Получите свои метки</string>
+    <string name="onboarding_tags_body">Загрузите метки из аккаунта iCloud. Позже можно также импортировать файл экспортёра через меню карты.</string>
+    <string name="onboarding_later">Позже</string>
+    <string name="onboarding_nearby_title">Метки рядом</string>
+    <string name="onboarding_nearby_body">Bluetooth показывает, что метка рядом, и позволяет её прозвонить. Геолокация показывает вас на карте.</string>
+    <string name="onboarding_allow">Разрешить</string>
+    <string name="onboarding_updates_title">Новые версии</string>
+    <string name="onboarding_updates_yes">Проверять ежедневно</string>
+    <string name="onboarding_updates_no">Нет, спасибо</string>
+    <string name="updates_explained">Раз в день проверять на GitHub новую версию приложения? При этом GitHub видит ваш IP-адрес.</string>
+    <string name="updates_title">Обновления приложения</string>
+    <string name="updates_subtitle_off">Версия %1$s · Проверка выключена</string>
+    <string name="updates_subtitle_unchecked">Версия %1$s · Ещё не проверялось</string>
+    <string name="updates_subtitle_current">Версия %1$s · Актуальная</string>
+    <string name="updates_subtitle_available">Версия %1$s · Доступна %2$s</string>
+    <string name="updates_checking">Проверка GitHub…</string>
+    <string name="updates_check_failed">Не удалось связаться с GitHub. Попробуйте позже.</string>
+    <string name="updates_turn_on">Включить</string>
+    <string name="updates_turn_off">Выключить</string>
+    <string name="updates_check_now">Проверить сейчас</string>
+    <string name="updates_open_release">Открыть страницу релиза</string>
+    <string name="updates_available">Вышла версия %1$s</string>
+    <string name="updates_update">Обновить</string>
+    <string name="onboarding_setup">Настройка</string>
+    <string name="settings_section_appearance">Оформление</string>
+    <string name="settings_section_tags">Метки</string>
+    <string name="settings_section_app">Приложение</string>
+    <string name="anisette_coreadi_card_title">Не удалось скачать файл от Apple</string>
+    <string name="remove_tag_also_erase_history">Также удалить её историю местоположений. Повторный импорт метки её не вернёт.</string>
+    <string name="remove_tags_also_erase_history">Также удалить их историю местоположений. Повторный импорт меток её не вернёт.</string>
+    <string name="logout_also_erase_data">Также стереть все метки на этом телефоне вместе с их ключами и историей местоположений, а также привязку iCloud</string>
+    <string name="erase_all_data_title">Стереть все данные</string>
+    <string name="erase_all_data_subtitle">Удалить с этого телефона все метки, их ключи и историю местоположений и выйти</string>
+    <string name="erase_all_data_confirm_title">Стереть все данные?</string>
+    <string name="erase_all_data_confirm_message">Все метки на этом телефоне будут удалены вместе с ключами и историей местоположений, а также импорты, из которых они получены, и привязка iCloud. Вы выйдете из учётной записи Apple. Настройки сохранятся.\n\nЭто нельзя отменить. Метка, импортированная из файла, вернётся только при повторном импорте этого файла.\n\nЭто не удаляет приложение из вашей учётной записи Apple. Это нужно сделать на устройстве Apple.</string>
+    <string name="erase_all_data_confirm_button">Стереть</string>
+    <string name="error_erasing_data">Не удалось стереть всё на этом телефоне, поэтому вы по-прежнему в учётной записи. Ваши метки на месте, но привязка iCloud, возможно, уже удалена. Попробуйте ещё раз.</string>
 </resources>
